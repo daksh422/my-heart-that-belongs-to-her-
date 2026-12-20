@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Suhani</title>
+<style>
+body{margin:0;background:radial-gradient(#1c0f33,#05030a) fixed;overflow-x:hidden}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.scroll{position:absolute;bottom:3vh;width:100%;text-align:center;color:#ffb3c6aa;font:.8rem Georgia,serif}
+.story{max-width:420px;margin:0 auto;padding:10vh 24px 16vh;text-align:center;color:#fff;font-family:Georgia,serif}
+.story h2{color:#ff9db5;font-weight:normal;font-size:1.5rem;margin:0 0 18px}
+.big{font-size:3.2rem;font-weight:bold;text-shadow:0 0 22px #ff2d4f}
+.lv{color:#ffb3c6;font-style:italic;font-size:1.25rem;margin:22px 0 10px}
+.story p{line-height:1.7;color:#ffe3ea;font-size:1.05rem}
+.tl{margin:34px auto 0;text-align:left;border-left:2px solid #ff4d7a;padding-left:18px;max-width:300px}
+.tl div{margin-bottom:22px;position:relative}
+.tl div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#ff4d7a;box-shadow:0 0 10px #ff4d7a}
+.tl b{display:block;color:#fff}.tl span{color:#ffb3c6;font-size:.9rem}
+.tot{margin-top:30px;color:#ffffffaa;font-size:.95rem}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.beat{position:relative;width:min(92vw,400px);perspective:900px;animation:beat 1.4s infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spin{animation:spin 14s linear infinite;transform-style:preserve-3d}
+#c{width:100%;display:block;filter:drop-shadow(0 0 18px #ff2d4f88)}
+.cd{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);text-align:center;color:#fff;font-family:Georgia,serif;background:#000b;border-radius:16px;padding:8px 14px;white-space:nowrap}
+.cd b{font-size:1.4rem}.cd small{display:block;opacity:.8;font-size:.72rem;margin-top:2px}
+#g{color:#ff9db5;font-size:.8rem;margin-top:4px}
+#msg{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);width:84vw;text-align:center;color:#ffd6e0;font:italic 1.15rem Georgia,serif;text-shadow:0 0 12px #000;opacity:0;transition:opacity .5s}
+#hint{position:fixed;top:4vh;width:100%;text-align:center;color:#ffb3c6;font:.9rem Georgia,serif}
+#song{position:fixed;top:8vh;width:100%;text-align:center;color:#ffffff99;font:.8rem Georgia,serif}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1)}36%{transform:scale(1.04)}50%{transform:scale(1)}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="hint">tap the heart ♥</div><div id="song"></div>
+<section class="hero"><div class="beat" id="b"><div class="spin"><canvas id="c"></canvas></div>
+<div class="cd"><b id="d"></b><div id="h"></div><small id="s">until our anniversary</small><div id="g"></div></div></div><div class="scroll">scroll down for our story ↓</div></section>
+<section class="story"><h2>Before we were "us"</h2><div class="big" id="fd"></div><p>of friendship, before you were mine</p><div class="lv" id="lv"></div><p>I think my heart knew long before I did, Suhani. Two years as your friend, and every single day of it was quietly the beginning of this.</p><div class="tl"><div><b id="t1"></b><span>We became friends</span></div><div><b id="t2"></b><span>We became more</span></div><div><b>Today</b><span>Still falling for you</span></div></div><div class="tot" id="tot"></div></section>
+<div id="msg"></div>
+<script>
+const M=2,D=5,SY=2026,FY=2024;
+const N=["Suhani","सुहानी","সুহানি","સુહાની","ਸੁਹਾਨੀ","ସୁହାନୀ","சுஹானி","సుహాని","ಸುಹಾನಿ","സുഹാനി","සුහානි","سہانی","سوهاني","سوهانی","סוהאני","สุหานี","ສຸຫານີ","សុហានី","သုဟာနီ","སུ་ཧ་ནི","수하니","スハニ","すはに","苏哈妮","蘇哈妮","Сухани","Сухані","Σουχάνι","Սուհանի","სუჰანი","ሱሃኒ","Сүхани","ސުހާނީ","ⵙⵓⵀⴰⵏⵉ","ᛋᚢᚺᚨᚾᛁ","⠎⠥⠓⠁⠝⠊","... ..- .... .- -. .."];
+const W=310,H=470;
+const m=document.createElement("canvas");m.width=W;m.height=H;
+const g=m.getContext("2d");g.translate(-55,0);
+function fill(p,c){g.fillStyle=c;g.fill(new Path2D(p))}
+function line(p,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.lineJoin="round";g.stroke(new Path2D(p))}
+line("M120 190 L120 40","#4a86ff",34);
+line("M190 190 L190 100 Q192 45 245 45 Q300 45 305 110 L305 210","#ff3b4d",38);
+line("M205 70 L195 15 M235 50 L238 8 M265 52 L285 15","#ff3b4d",14);
+fill("M120 175 C70 215 70 300 105 370 C125 410 160 445 180 445 C250 430 330 350 335 270 C338 215 300 170 250 160 C200 150 150 155 120 175 Z","#e0314f");
+fill("M135 165 C100 160 70 190 75 240 C78 280 100 300 130 300 C150 280 150 200 135 165 Z","#ff7a8c");
+fill("M255 165 C290 150 325 165 330 195 C320 210 290 200 265 195 Z","#ff7a8c");
+line("M235 200 Q235 125 285 115 Q335 108 350 140","#4a86ff",34);
+line("M300 112 L330 80 M330 120 L355 100","#4a86ff",12);
+line("M240 160 C250 260 220 360 180 440","#ffc98a",9);
+line("M150 165 C110 200 105 300 125 380","#ffc98a",8);
+line("M260 165 C320 190 335 250 325 300","#ffc98a",8);
+const d=g.getImageData(0,0,W,H).data;
+function px(a,b){a|=0;b|=0;if(a<0||b<0||a>=W||b>=H)return null;const i=(b*W+a)*4;return d[i+3]>100?[d[i],d[i+1],d[i+2]]:null}
+const c=document.getElementById("c"),r=window.devicePixelRatio||1;
+c.width=W*r;c.height=H*r;
+const x=c.getContext("2d");x.scale(r,r);
+x.font="bold 10px sans-serif";x.textBaseline="middle";
+let k=0;
+for(let y=8;y<H;y+=12){let a=0;while(a<W){const t=N[k++%N.length];const w=x.measureText(t).width;const p=px(a+w/2,y);
+if(p&&px(a+1,y)&&px(a+w-1,y)){x.fillStyle="rgb("+p+")";x.fillText(t,a,y);a+=w+3}else a+=5}}
+function tick(){
+const n=new Date();let t=new Date(n.getFullYear(),M-1,D);
+const today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+if(t<today)t=new Date(n.getFullYear()+1,M-1,D);
+const diff=t-n;
+const dt=Math.floor((n-new Date(SY,M-1,D))/864e5);
+document.getElementById("g").textContent=dt>=0?"❤ "+dt+" days together":"";
+if(diff<=0){document.getElementById("d").textContent="Happy Anniversary ❤";document.getElementById("h").textContent="";document.getElementById("s").textContent="";return}
+const s=Math.floor(diff/1000);
+document.getElementById("d").textContent=Math.floor(s/86400)+" days";
+document.getElementById("h").textContent=Math.floor(s%86400/3600)+"h "+Math.floor(s%3600/60)+"m "+s%60+"s";
+}
+tick();setInterval(tick,1000);
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fd=Math.round((new Date(SY,M-1,D)-new Date(FY,M-1,D))/864e5);
+function story(){const n=new Date(),q=id=>document.getElementById(id);
+q("fd").textContent=fd+" days";
+q("lv").textContent="Loved you since "+D+" "+MN[M-1]+" "+FY;
+q("t1").textContent=D+" "+MN[M-1]+" "+FY;
+q("t2").textContent=D+" "+MN[M-1]+" "+SY;
+q("tot").textContent=Math.floor((n-new Date(FY,M-1,D))/864e5)+" days of knowing you, and counting"}
+story();
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+function rs(){bg.width=innerWidth;bg.height=innerHeight}rs();addEventListener("resize",rs);
+const st=[...Array(130)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,p:Math.random()*6.3}));
+function nh(x,y){return{x:x==null?Math.random()*innerWidth:x,y:y==null?innerHeight+Math.random()*innerHeight:y,s:Math.random()*16+10,v:Math.random()*.6+.3,p:Math.random()*6.3}}
+let hs=[...Array(14)].map(()=>nh());
+function burst(){const q=document.getElementById("b").getBoundingClientRect();for(let i=0;i<14;i++)hs.push(nh(q.left+q.width/2+(Math.random()-.5)*140,q.top+q.height*.6))}
+function loop(t){bx.clearRect(0,0,bg.width,bg.height);
+for(const s of st){bx.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));bx.fillStyle="#fff";bx.beginPath();bx.arc(s.x*bg.width,s.y*bg.height,s.r,0,6.3);bx.fill()}
+bx.textAlign="center";bx.fillStyle="#ff4d7a";bx.globalAlpha=.55;
+hs=hs.filter(h=>h.y>-40);
+for(const h of hs){h.y-=h.v;bx.font=h.s+"px serif";bx.fillText("♥",h.x+Math.sin(t/1000+h.p)*14,h.y)}
+while(hs.length<14)hs.push(nh(null,innerHeight+20));
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const S={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function fr(n){const q=n.match(/^([A-G])([#b]?)(\d)$/);const s=S[q[1]]+(q[2]=="#"?1:q[2]=="b"?-1:0);return 440*Math.pow(2,((s-9)+(q[3]-4)*12)/12)}
+const TUNES=[
+{t:"Canon in D",s:.4,n:"F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2"},
+{t:"Für Elise",s:.4,n:"E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:2"},
+{t:"Greensleeves",s:.4,n:"A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3"},
+{t:"Brahms' Lullaby",s:.5,n:"E4:1 E4:1 G4:2 E4:1 E4:1 G4:2 E4:1 G4:1 C5:1 B4:1 A4:1 A4:1 G4:3"}];
+let ac,master,ti=0;
+function play(){
+ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+if(ac.state=="suspended")ac.resume();
+if(master)master.gain.setTargetAtTime(0,ac.currentTime,.05);
+master=ac.createGain();master.gain.value=.22;master.connect(ac.destination);
+const T=TUNES[ti++%TUNES.length];let t=ac.currentTime+.05;
+document.getElementById("song").textContent="♪ "+T.t;
+for(const e of T.n.split(" ")){const p=e.split(":"),du=parseFloat(p[1])*T.s;
+const o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=fr(p[0]);
+v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.9,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+du*1.4);
+o.connect(v);v.connect(master);o.start(t);o.stop(t+du*1.4+.05);t+=du}}
+const MSG=["Distance can't touch what we have, Suhani.","Every heartbeat here is yours.","I'd choose you in every language, in every lifetime.","Wherever you are, that's where my heart is.","You make far away feel close.","I can't wait for the day I never have to say goodbye.","Suhani, you're my favourite person in the whole world."];
+let mi=0,mt;
+function showMsg(){const e=document.getElementById("msg");e.style.opacity=0;setTimeout(()=>{e.textContent=MSG[mi++%MSG.length];e.style.opacity=1},300);clearTimeout(mt);mt=setTimeout(()=>e.style.opacity=0,6000)}
+document.getElementById("b").addEventListener("click",()=>{play();showMsg();burst();document.getElementById("hint").style.display="none"});
+</script></body></html>
