@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05030a">
+<title>Suhani</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Suhani ❤">
+<style>
+*{box-sizing:border-box}
+html{overflow-x:hidden;max-width:100%}
+body{margin:0;background:#05030a;color:#fff;font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7vh 16px 9vh;position:relative}
+.eyebrow{font:600 .7rem system-ui,sans-serif;letter-spacing:.35em;color:#ffb3c6;text-transform:uppercase}
+h1{margin:6px 0 0;font-weight:normal;font-size:2.5rem;letter-spacing:.08em}
+.sub{color:#ffffff99;font-size:.9rem;font-style:italic;margin-top:4px}
+.stage{position:relative;width:min(78vw,330px);margin-top:14px}
+.moon{position:absolute;right:-10vw;top:-16px;width:150px;height:150px;cursor:pointer;z-index:0;filter:drop-shadow(0 0 16px #cfd8ffaa)}
+.mh{position:absolute;right:-10vw;top:128px;width:150px;text-align:center;font:.6rem system-ui,sans-serif;color:#cfd8ffaa;letter-spacing:.08em;z-index:0}
+.beat{position:relative;z-index:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#c{width:100%;display:block;filter:drop-shadow(0 0 14px #ff2d3a88)}
+.stats{display:flex;gap:12px;margin-top:20px;width:min(92vw,400px)}
+.stats>div{flex:1;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:14px 8px;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stats b{display:block;font-size:1.6rem;font-weight:normal}
+.stats em{display:block;font-style:normal;font-size:.85rem;color:#ffb3c6;margin-top:3px}
+.stats span{display:block;font:.6rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffffff88;margin-top:8px}
+.scroll{position:absolute;bottom:2.5vh;width:100%;text-align:center;color:#ffb3c6aa;font:.75rem system-ui,sans-serif;letter-spacing:.1em}
+.story{max-width:420px;margin:0 auto;padding:10vh 24px 8vh;text-align:center}
+.story h2{color:#ff9db5;font-weight:normal;font-size:1.5rem;margin:0 0 18px}
+.big{font-size:3.2rem;font-weight:bold;text-shadow:0 0 22px #ff2d4f}
+.lv{color:#ffb3c6;font-style:italic;font-size:1.25rem;margin:22px 0 10px}
+.story p{line-height:1.7;color:#ffe3ea;font-size:1.05rem}
+.tl{margin:34px auto 0;text-align:left;border-left:2px solid #ff4d7a;padding-left:18px;max-width:300px}
+.tl div{margin-bottom:22px;position:relative}
+.tl div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:#ff4d7a;box-shadow:0 0 10px #ff4d7a}
+.tl b{display:block}.tl span{color:#ffb3c6;font-size:.9rem}
+.tot{margin-top:30px;color:#ffffffaa;font-size:.95rem}
+footer{text-align:center;padding:0 0 8vh;color:#ffffff66;font:.75rem system-ui,sans-serif;letter-spacing:.12em}
+#msg{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);width:84vw;text-align:center;color:#ffd6e0;font:italic 1.15rem Georgia,serif;text-shadow:0 0 12px #000;opacity:0;transition:opacity .5s;z-index:5;pointer-events:none}
+#hint{position:fixed;top:2.2vh;width:100%;text-align:center;color:#ffb3c6;font:.72rem system-ui,sans-serif;letter-spacing:.1em;z-index:5;pointer-events:none}
+#song{position:fixed;top:5vh;width:100%;text-align:center;color:#ffffff99;font:.75rem system-ui,sans-serif;z-index:5;pointer-events:none}
+#mw{position:fixed;inset:0;background:radial-gradient(#142040,#05030a);display:none;z-index:20}
+#mz{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#mz.zi{animation:zin 1s ease-out}
+#mb{width:1200px;height:1200px;display:block;filter:drop-shadow(0 0 30px #cfd8ff66)}
+#mc{position:fixed;top:14px;right:14px;z-index:21;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:1.1rem}
+.zh{position:fixed;bottom:4vh;width:100%;text-align:center;color:#ffffffbb;font:.8rem system-ui,sans-serif;letter-spacing:.06em;z-index:21;pointer-events:none;text-shadow:0 0 8px #000}
+@keyframes zin{from{transform:scale(.08);opacity:0;transform-origin:80% 20%}to{transform:scale(1);opacity:1;transform-origin:80% 20%}}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.05)}24%{transform:scale(1)}36%{transform:scale(1.035)}50%{transform:scale(1)}}
+.lite #c,.lite .moon,.lite #mb{filter:none}
+.lite .stats>div{backdrop-filter:none;-webkit-backdrop-filter:none}
+#lt{margin-top:12px;background:none;border:1px solid #ffffff33;color:#ffffff88;border-radius:20px;padding:6px 14px;font:.7rem system-ui,sans-serif}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:26;display:none}
+#ann{position:fixed;inset:0;background:rgba(5,3,10,.78);display:none;align-items:center;justify-content:center;z-index:25;padding:24px;text-align:center}
+.ac small{letter-spacing:.35em;color:#ffb3c6;font:600 .7rem system-ui,sans-serif}
+.ac h2{font-weight:normal;font-size:2.1rem;margin:10px 0;color:#fff;text-shadow:0 0 24px #ff2d4f}
+.ac p{color:#ffe3ea;line-height:1.6}
+.ac button{display:block;margin:12px auto 0;padding:13px 22px;border-radius:30px;border:0;background:#ff4d7a;color:#fff;font:1rem system-ui,sans-serif}
+.ac button.g{background:none;border:1px solid #ffffff44;color:#ffffffbb}
+.env{max-width:300px;margin:0 auto;padding:22px;border:1px solid #ffffff22;border-radius:18px;background:#ffffff0d;cursor:pointer;text-align:center}
+.ei{font-size:2.4rem}
+#ls{margin-top:8px;color:#ffb3c6;font-size:.95rem}
+#lm{position:fixed;inset:0;background:rgba(5,3,10,.88);display:none;align-items:center;justify-content:center;z-index:40;padding:18px}
+.lp{background:#fdf3e7;color:#3b2a2a;max-width:420px;width:100%;max-height:82vh;overflow:auto;border-radius:10px;padding:30px 24px;font:1.05rem/1.75 Georgia,serif;white-space:pre-wrap;box-shadow:0 0 60px #ff2d4f55}
+#lx{position:fixed;top:14px;right:14px;z-index:41;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:1.1rem}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="hint">tap the heart ♥ &nbsp;·&nbsp; tap the moon ☾</div><div id="song"></div>
+<section class="hero">
+<div class="eyebrow">made for</div><h1>Suhani</h1><div class="sub">my heart, in every language</div>
+<div class="stage"><canvas id="mn" class="moon"></canvas><div class="mh">zoom into the moon</div>
+<div class="beat" id="b"><canvas id="c"></canvas></div></div>
+<div class="stats"><div><b id="ad"></b><em id="ah"></em><span id="al">until our anniversary</span></div><div><b id="tg"></b><em>❤</em><span>days together</span></div></div>
+<div class="scroll">scroll for our story ↓</div>
+</section>
+<section class="story"><h2>Before we were "us"</h2><div class="big" id="fd"></div><p>of friendship, before you were mine</p><div class="lv" id="lv"></div><p>I think my heart knew long before I did, Suhani. Two years as your friend, and every single day of it was quietly the beginning of this.</p><div class="tl"><div><b id="t1"></b><span>We became friends</span></div><div><b id="t2"></b><span>We became more</span></div><div><b>Today</b><span>Still falling for you</span></div></div><div class="tot" id="tot"></div></section>
+<section class="story" style="padding-top:0"><h2>A letter for you</h2><div class="env" id="lc"><div class="ei">✉</div><div id="ls"></div></div></section>
+<footer>MADE WITH LOVE, JUST FOR YOU ❤<br><button id="lt">Lite mode</button></footer>
+<div id="msg"></div>
+<canvas id="fw"></canvas>
+<div id="ann"><div class="ac"><small>TODAY IS THE DAY</small><h2 id="at"></h2><p>Suhani, you are my favourite everything.<br>No distance can dim a single firework of this.</p><button id="ao">Open my letter ✉</button><button id="ax" class="g">Enjoy the fireworks</button></div></div>
+<div id="lm"><button id="lx">✕</button><div class="lp" id="ltr"></div></div>
+<div id="mw"><div id="mz"><canvas id="mb"></canvas></div><button id="mc">✕</button><div class="zh">drag to explore the moon · every word says I love you</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const M=2,D=5,SY=2026,FY=2024;
+const LS=(()=>{try{return localStorage.getItem("lite")}catch(e){return null}})();
+let LITE=LS=="1"?true:LS=="0"?false:((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3);
+const N=["Suhani","सुहानी","সুহানি","સુહાની","ਸੁਹਾਨੀ","ସୁହାନୀ","சுஹானி","సుహాని","ಸುಹಾನಿ","സുഹാനി","සුහානි","سہانی","سوهاني","سوهانی","סוהאני","สุหานี","ສຸຫານີ","សុហានី","သုဟာနီ","སུ་ཧ་ནི","수하니","スハニ","すはに","苏哈妮","蘇哈妮","Сухани","Сухані","Σουχάνι","Սուհանի","სუჰანი","ሱሃኒ","Сүхани","ސުހާނީ","ⵙⵓⵀⴰⵏⵉ","ᛋᚢᚺᚨᚾᛁ","⠎⠥⠓⠁⠝⠊","... ..- .... .- -. .."];
+const ILY=["I love you","Ek is lief vir jou","Të dua","أحبك","Ես քեզ սիրում եմ","Mən səni sevirəm","Maite zaitut","আমি তোমাকে ভালোবাসি","Volim te","Обичам те","T'estimo","我爱你","Miluji tě","Jeg elsker dig","Ik hou van jou","Mi amas vin","Ma armastan sind","Mahal kita","Rakastan sinua","Je t'aime","მიყვარხარ","Ich liebe dich","Σ' αγαπώ","હું તને પ્રેમ કરું છું","Ina son ka","Aloha au iā ʻoe","אני אוהב אותך","मैं तुमसे प्यार करता हूँ","Szeretlek","Ég elska þig","Aku cinta kamu","Tá grá agam duit","Ti amo","愛してる","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","Мен сені сүйемін","ខ្ញុំស្រលាញ់អ្នក","사랑해","Te amo","Es tevi mīlu","Aš tave myliu","Те сакам","Saya cintakan awak","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","Aroha ana ahau ki a koe","मी तुझ्यावर प्रेम करतो","Би чамд хайртай","Jeg elsker deg","دوستت دارم","Kocham cię","Eu te amo","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ","Te iubesc","Я люблю тебя","Волим те","Ľúbim ťa","Ljubim te","Waan ku jeclahay","Te quiero","Nakupenda","Jag älskar dig","நான் உன்னை காதலிக்கிறேன்","నేను నిన్ను ప్రేమిస్తున్నాను","ฉันรักเธอ","Seni seviyorum","Я тебе кохаю","میں تم سے پیار کرتا ہوں","Anh yêu em","Dw i'n dy garu di","Ndiyakuthanda","Mo nifẹ rẹ","Ngiyakuthanda"];
+const W=320,H=440,c=document.getElementById("c");
+let HG,PR,cam,RC,rend,scene,HM,th=0;
+const HX=0,HY=0,HZ=0,RH=0.026,AW=4096,AH=1024,RT=16,AR=AH/RT;
+function mkAtlas(){const cv=document.createElement("canvas");cv.width=AW;cv.height=AH;const g=cv.getContext("2d");
+g.fillStyle="#000";g.fillRect(0,0,AW,AH);g.font="bold 12px sans-serif";g.textBaseline="middle";let kk=(Math.random()*37)|0;
+for(let ro=0;ro<AR;ro++){const ts=[],ws=[];let sw=0;
+while(true){const t=N[kk++%N.length],w=Math.ceil(g.measureText(t).width);if(sw+w+(ts.length+1)*6>AW)break;ts.push(t);ws.push(w);sw+=w}
+const gap=(AW-sw)/ts.length;let x=gap/2;
+for(let i=0;i<ts.length;i++){g.fillStyle="hsl("+((352+((i*11+ro*5)%17))%360)+",100%,"+(38+((i*17+ro*3)%26))+"%)";g.fillText(ts[i],x,ro*RT+RT/2);x+=ws[i]+gap}}
+const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=rend.capabilities.getMaxAnisotropy();return t}
+const KU=(RT/RH)/AW,KV=1/(RH*AR);
+const VS="varying vec3 vP;varying vec3 vNO;varying vec3 vN;varying vec3 vE;uniform mat4 uHI;void main(){vec4 w=modelMatrix*vec4(position,1.0);vP=(uHI*w).xyz;vNO=normalize((uHI*modelMatrix*vec4(normal,0.0)).xyz);vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vE=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
+const FS="uniform sampler2D tx;uniform float uT;varying vec3 vP;varying vec3 vNO;varying vec3 vN;varying vec3 vE;"+
+"void main(){vec3 w=pow(abs(normalize(vNO)),vec3(6.0));w/=(w.x+w.y+w.z);"+
+"vec3 c=texture2D(tx,vec2(vP.x*"+KU+",vP.y*"+KV+")).rgb*w.z+texture2D(tx,vec2(vP.z*"+KU+"+0.37,vP.y*"+KV+")).rgb*w.x+texture2D(tx,vec2(vP.x*"+KU+"+0.71,vP.z*"+KV+")).rgb*w.y;"+
+"vec3 N=normalize(vN),E=normalize(vE),L=normalize(vec3(0.5,0.6,0.8));"+
+"float lam=max(dot(N,L),0.0),rim=pow(1.0-max(dot(N,E),0.0),2.5);float lit=0.2+0.95*lam+0.8*rim;"+
+"float sp=pow(max(dot(reflect(-L,N),E),0.0),28.0);"+
+"float band=exp(-pow((fract(vP.y*0.45-uT*0.07)-0.5)*6.0,2.0));"+
+"vec3 body=vec3(0.07,0.004,0.01)*(0.5+lam+rim);"+
+"gl_FragColor=vec4(body+c*lit*(1.05+0.7*band)+vec3(1.0,0.35,0.3)*sp*0.35,1.0);}";
+function sph(){let a,b,e,l;do{a=Math.random()*2-1;b=Math.random()*2-1;e=Math.random()*2-1;l=a*a+b*b+e*e}while(l>1||l<.05);return 0}
+function ev(cx,cy,cz,rx,ry,rz,tp,an){const g=new THREE.SphereGeometry(1,LITE?48:72,LITE?36:54),p=g.attributes.position;
+for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),f=tp?0.2+0.8*Math.pow((Y+1)/2,0.6):1,
+bu=1+0.03*Math.sin(7*X+2)*Math.cos(6*Y+1)*Math.sin(5*Z+3);p.setXYZ(i,X*rx*f*bu,Y*ry*bu,Z*rz*f*bu)}
+g.computeVertexNormals();const o=new THREE.Mesh(g,HM);o.position.set(cx,cy,cz);o.rotation.z=an;PR.add(o)}
+function tb(pts,rd){const cu=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),L=cu.getLength();
+PR.add(new THREE.Mesh(new THREE.TubeGeometry(cu,Math.max(24,(L*60)|0),rd,LITE?10:16,false),HM));
+[0,1].forEach(e=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rd,12,8),HM);o.position.copy(cu.getPoint(e));PR.add(o)})}
+if(window.THREE){
+rend=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+rend.setClearColor(0x000000,0);rend.setPixelRatio(LITE?1:Math.min(window.devicePixelRatio||1,3));rend.setSize(W,H,false);
+scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,W/H,0.1,20);cam.position.set(0,0.1,4.75);
+HM=new THREE.ShaderMaterial({uniforms:{tx:{value:mkAtlas()},uT:{value:0},uHI:{value:new THREE.Matrix4()}},vertexShader:VS,fragmentShader:FS});
+HG=new THREE.Group();PR=new THREE.Group();HG.add(PR);scene.add(HG);RC=new THREE.Raycaster();
+ev(0.04,-0.32,0,0.5,0.68,0.4,1,-0.2);
+ev(-0.2,-0.18,0.16,0.3,0.5,0.28,1,-0.1);
+ev(-0.4,0.1,0.12,0.2,0.3,0.2,0,0);
+ev(0.02,0.3,-0.02,0.3,0.2,0.25,0,0);
+ev(0.44,0.14,0.1,0.14,0.2,0.13,0,0);
+ev(0.5,-0.05,0.05,0.1,0.14,0.1,0,0);
+tb([[0,0.25,0.05],[0,0.6,0],[0.14,0.78,-0.04],[0.32,0.7,-0.12],[0.38,0.4,-0.15],[0.38,0,-0.18],[0.36,-0.4,-0.2]],0.13);
+tb([[0.06,0.78,0],[0.06,0.9,0],[0.06,1.02,0]],0.055);
+tb([[0,0.72,-0.02],[-0.14,0.86,-0.02],[-0.3,0.94,-0.02],[-0.36,0.86,-0.02]],0.055);
+tb([[0.2,0.8,-0.06],[0.38,0.96,-0.06],[0.55,1,-0.06],[0.6,0.92,-0.06]],0.055);
+tb([[-0.34,0.2,0],[-0.34,0.5,-0.02],[-0.3,0.78,-0.03]],0.085);
+tb([[0.1,0.1,0.32],[0.12,0.36,0.24],[0.26,0.58,0.04],[0.4,0.62,-0.04]],0.11);
+tb([[0.26,0.58,0.04],[0.1,0.62,-0.12],[-0.15,0.6,-0.14],[-0.3,0.52,-0.1]],0.06);
+tb([[0.45,0.3,-0.1],[0.58,0.34,-0.12]],0.06);
+tb([[-0.36,-0.1,0.02],[-0.4,-0.4,0.02],[-0.4,-0.62,0]],0.07);
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load("heart.glb",g=>{const m=g.scene;
+m.traverse(o=>{if(o.isMesh){o.material=HM;o.frustumCulled=false;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals()}});
+const wr=new THREE.Group();wr.add(m);const b=new THREE.Box3().setFromObject(m),sz=new THREE.Vector3(),ct=new THREE.Vector3();
+b.getSize(sz);b.getCenter(ct);const k=2.15/Math.max(sz.x,sz.y,sz.z);m.scale.setScalar(k);m.position.copy(ct).multiplyScalar(-k);
+wr.rotation.set(HX,HY,HZ);PR.visible=false;HG.add(wr)},undefined,()=>{})}
+function frame(){if(!rend)return;const t=performance.now();th+=LITE?0.021:0.014;HG.rotation.y=th;
+const p=(t%1400)/1400,s=1+0.05*Math.exp(-Math.pow((p-0.12)/0.05,2))+0.035*Math.exp(-Math.pow((p-0.36)/0.05,2));
+HG.scale.set(s,s,s);HG.updateMatrixWorld(true);HM.uniforms.uHI.value.copy(HG.matrixWorld).invert();HM.uniforms.uT.value=t/1000;
+rend.render(scene,cam)}
+const MB=document.getElementById("mb"),MR=1200,MP=LITE?900:1600,TW=LITE?2048:4096,TH=TW/2,F=TW/3072,K=F*F;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function cvs(){const k=document.createElement("canvas");k.width=TW;k.height=TH;return k}
+const AC=cvs(),HC=cvs(),aX=AC.getContext("2d"),hX=HC.getContext("2d");
+aX.fillStyle="#cdc6b4";aX.fillRect(0,0,TW,TH);hX.fillStyle="#808080";hX.fillRect(0,0,TW,TH);
+function blob(c,x,y,rr,col){const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+for(let i=0;i<16;i++)blob(aX,rnd(0,TW),rnd(TH*0.2,TH*0.8),rnd(150,380)*F,"rgba(62,64,78,.42)");
+for(let i=0;i<320*K;i++){const x=rnd(0,TW),y=rnd(0,TH),rr=rnd(30,120)*F,d=Math.random()<0.5;blob(aX,x,y,rr,d?"rgba(70,72,86,.14)":"rgba(255,252,240,.14)");blob(hX,x,y,rr,d?"rgba(0,0,0,.08)":"rgba(255,255,255,.08)")}
+for(let i=0;i<40000*K;i++){const x=rnd(0,TW),y=rnd(0,TH),w=rnd(1,4)*F,d=Math.random()<0.5;aX.fillStyle=d?"rgba(50,48,58,.08)":"rgba(255,255,248,.09)";aX.fillRect(x,y,w,w);hX.fillStyle=d?"rgba(0,0,0,.10)":"rgba(255,255,255,.10)";hX.fillRect(x,y,w,w)}
+for(let i=0;i<70*K;i++){let x=rnd(0,TW),y=rnd(TH*0.15,TH*0.85),a=rnd(0,6.28);aX.beginPath();hX.beginPath();aX.moveTo(x,y);hX.moveTo(x,y);
+for(let j=0;j<14;j++){a+=rnd(-0.3,0.3);x+=Math.cos(a)*16*F;y+=Math.sin(a)*8*F;aX.lineTo(x,y);hX.lineTo(x,y)}
+aX.lineWidth=hX.lineWidth=rnd(2,5)*F;aX.strokeStyle="rgba(255,252,240,.12)";hX.strokeStyle="rgba(255,255,255,.28)";aX.stroke();hX.stroke()}
+for(let i=0;i<560*K;i++){const y=rnd(60,TH-60),sx=1/Math.max(0.35,Math.cos((0.5-y/TH)*Math.PI)),x=rnd(0,TW),rr=(Math.pow(Math.random(),2.6)*95+4)*F;
+[aX,hX].forEach((c,q)=>{c.save();c.translate(x,y);c.scale(sx,1);
+if(q==0){blob(c,0,0,rr*1.9,"rgba(255,253,240,.10)");const g=c.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,"rgba(58,56,70,.5)");g.addColorStop(0.9,"rgba(100,96,110,.3)");g.addColorStop(1,"rgba(100,96,110,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,rr,0,6.3);c.fill()}
+else{const g=c.createRadialGradient(0,0,0,0,0,rr*1.15);g.addColorStop(0,"rgba(0,0,0,.55)");g.addColorStop(0.8,"rgba(0,0,0,.40)");g.addColorStop(0.9,"rgba(255,255,255,.60)");g.addColorStop(1,"rgba(128,128,128,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,rr*1.15,0,6.3);c.fill();
+if(rr>40*F)blob(c,0,0,rr*0.18,"rgba(255,255,255,.5)")}
+c.restore()})}
+aX.font=hX.font="bold "+Math.round(15*F)+"px sans-serif";aX.textBaseline=hX.textBaseline="middle";let ki=0;
+for(let y=14*F,ro=0;y<TH;y+=20*F,ro++){const c0=Math.max(0.3,Math.cos((0.5-y/TH)*Math.PI));
+[aX,hX].forEach(c=>{c.save();c.scale(1/c0,1)});let a=-(ro*41%80);
+while(a<TW*c0){const t=ILY[ki%ILY.length]+" ♥ "+N[(ki*7+((ki/ILY.length)|0))%N.length];ki++;const w=aX.measureText(t).width;
+aX.fillStyle="rgba(255,252,240,.35)";aX.fillText(t,a+1,y+1);aX.fillStyle="rgba(70,64,84,.6)";aX.fillText(t,a,y);
+hX.fillStyle="rgba(0,0,0,.55)";hX.fillText(t,a,y);a+=w+10*F}[aX,hX].forEach(c=>c.restore())}
+const SD=aX.getImageData(0,0,TW,TH).data,HD=hX.getImageData(0,0,TW,TH).data;AC.width=AC.height=HC.width=HC.height=1;
+MB.width=MB.height=MP;const mc=MB.getContext("2d"),OI=mc.createImageData(MP,MP),OD=OI.data,R=MP/2;
+const LX=-0.5,LY=0.5,LZ=0.7,LL=Math.hypot(LX,LY,LZ),ca=Math.cos(-0.3),sa=Math.sin(-0.3),lon0=rnd(0,6.28),DS=12.566/TW,DEP=0.012;
+for(let py=0;py<MP;py++){const yy=(R-py)/R;for(let px=0;px<MP;px++){const xx=(px-R)/R,d2=xx*xx+yy*yy;if(d2>=1)continue;
+const zz=Math.sqrt(1-d2),y2=yy*ca-zz*sa,z2=yy*sa+zz*ca,lat=Math.asin(y2),lam=Math.atan2(xx,z2);
+const u=((((lam+lon0)/6.2832)%1)+1)%1,v=0.5-lat/Math.PI,ix=Math.min(TW-1,(u*TW)|0),iy=Math.min(TH-2,Math.max(1,(v*TH)|0));
+const i0=(iy*TW+ix)*4,iR=(iy*TW+(ix+1)%TW)*4,iL=(iy*TW+(ix+TW-1)%TW)*4,iU=((iy-1)*TW+ix)*4,iD=((iy+1)*TW+ix)*4;
+const cp=Math.max(0.35,Math.cos(lat)),gE=(HD[iR]-HD[iL])/255*DEP/(DS*cp),gN=-(HD[iD]-HD[iU])/255*DEP/DS;
+const cl=Math.cos(lam),sl=Math.sin(lam),spn=y2,cpl=Math.cos(lat);
+const Ex=cl,Ey=-sl*sa,Ez=-sl*ca,Nx=-spn*sl,Ny=cpl*ca-spn*cl*sa,Nz=-cpl*sa-spn*cl*ca;
+let nx=xx-0.25*(gE*Ex+gN*Nx),ny=yy-0.25*(gE*Ey+gN*Ny),nz=zz-0.25*(gE*Ez+gN*Nz);const nl=Math.hypot(nx,ny,nz);
+const df=Math.max(0,(nx*LX+ny*LY+nz*LZ)/(nl*LL)),b=0.1+Math.pow(df,0.9),o=(py*MP+px)*4;
+OD[o]=Math.min(255,SD[i0]*b*1.18);OD[o+1]=Math.min(255,SD[i0+1]*b*1.18);OD[o+2]=Math.min(255,SD[i0+2]*b*1.14);
+OD[o+3]=Math.min(255,(1-Math.sqrt(d2))*R*170)}}
+mc.putImageData(OI,0,0);
+const mn=document.getElementById("mn");mn.width=mn.height=700;
+mn.getContext("2d").drawImage(MB,0,0,700,700);
+const mw=document.getElementById("mw"),mz=document.getElementById("mz");
+mn.addEventListener("click",()=>{mw.style.display="block";mz.classList.remove("zi");void mz.offsetWidth;mz.classList.add("zi");mz.scrollLeft=(MR-innerWidth)/2;mz.scrollTop=(MR-innerHeight)/2});
+document.getElementById("mc").addEventListener("click",()=>{mw.style.display="none"});
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+function rs(){bg.width=innerWidth;bg.height=innerHeight}rs();addEventListener("resize",rs);
+const ST=[...Array(80)].map((_,i)=>({i:i,t:N[i%N.length],x:Math.random(),y:Math.random(),s:7+Math.random()*9,p:Math.random()*6.3,v:0.6+Math.random()*1.2,c:["#ffffff","#ffd6e8","#cfe0ff"][i%3]}));
+function sky(t){bx.clearRect(0,0,bg.width,bg.height);bx.textBaseline="middle";
+for(const s of ST){if(LITE&&s.i>29)continue;const a=0.18+0.82*Math.pow(Math.abs(Math.sin(t/1000*s.v+s.p)),3);
+bx.globalAlpha=a;bx.fillStyle=s.c;bx.font=s.s+"px sans-serif";bx.shadowColor=s.c;bx.shadowBlur=LITE?0:(a>0.6?8:0);
+bx.fillText(s.t,s.x*bg.width,s.y*bg.height)}bx.globalAlpha=1;bx.shadowBlur=0}
+let lt=0,fc=0,f0=0,chk=true;
+document.addEventListener("visibilitychange",()=>{f0=0;fc=0});
+function fl(t){requestAnimationFrame(fl);if(t-lt<(LITE?50:33))return;lt=t;frame();sky(t);
+if(chk){if(!f0)f0=t;fc++;if(t-f0>3000){chk=false;if(!LITE&&fc/((t-f0)/1000)<20)setLite(true,false)}}}
+requestAnimationFrame(fl);
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const q=id=>document.getElementById(id);
+const fd=Math.round((new Date(SY,M-1,D)-new Date(FY,M-1,D))/864e5);
+function tick(){const n=new Date();let t=new Date(n.getFullYear(),M-1,D);
+const td=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(t<td)t=new Date(n.getFullYear()+1,M-1,D);
+const df=t-n,dt=Math.floor((n-new Date(SY,M-1,D))/864e5);
+q("tg").textContent=dt>=0?dt:"–";
+q("tot").textContent=Math.floor((n-new Date(FY,M-1,D))/864e5)+" days of knowing you, and counting";
+q("al").textContent=df<=0?"":"until our "+ord(t.getFullYear()-SY)+" anniversary";
+if(df<=0){q("ad").textContent="Today ❤";q("ah").textContent="Happy Anniversary";return}
+const s=Math.floor(df/1000);
+q("ad").textContent=Math.floor(s/86400)+" days";
+q("ah").textContent=Math.floor(s%86400/3600)+"h "+Math.floor(s%3600/60)+"m "+s%60+"s"}
+tick();setInterval(tick,1000);
+function setLite(v,save){LITE=v;document.body.classList.toggle("lite",v);q("lt").textContent="Lite mode: "+(v?"ON":"OFF");
+if(save){try{localStorage.setItem("lite",v?"1":"0")}catch(e){}}}
+q("lt").addEventListener("click",()=>setLite(!LITE,true));
+setLite(LITE,false);
+q("fd").textContent=fd+" days";
+q("lv").textContent="Loved you since "+D+" "+MN[M-1]+" "+FY;
+q("t1").textContent=D+" "+MN[M-1]+" "+FY;
+q("t2").textContent=D+" "+MN[M-1]+" "+SY;
+const S={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function fr(n){const m=n.match(/^([A-G])([#b]?)(\d)$/);const s=S[m[1]]+(m[2]=="#"?1:m[2]=="b"?-1:0);return 440*Math.pow(2,((s-9)+(m[3]-4)*12)/12)}
+const TUNES=[
+{t:"Canon in D",s:.4,n:"F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2"},
+{t:"Für Elise",s:.4,n:"E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:2"},
+{t:"Greensleeves",s:.4,n:"A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3"},
+{t:"Brahms' Lullaby",s:.5,n:"E4:1 E4:1 G4:2 E4:1 E4:1 G4:2 E4:1 G4:1 C5:1 B4:1 A4:1 A4:1 G4:3"}];
+let ac,master,ti=0;
+function play(){
+ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+if(ac.state=="suspended")ac.resume();
+if(master)master.gain.setTargetAtTime(0,ac.currentTime,.05);
+master=ac.createGain();master.gain.value=.22;master.connect(ac.destination);
+const T=TUNES[ti++%TUNES.length];let t=ac.currentTime+.05;
+q("song").textContent="♪ "+T.t;
+for(const e of T.n.split(" ")){const p=e.split(":"),du=parseFloat(p[1])*T.s;
+const o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=fr(p[0]);
+v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.9,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+du*1.4);
+o.connect(v);v.connect(master);o.start(t);o.stop(t+du*1.4+.05);t+=du}}
+const MSG=["Distance can't touch what we have, Suhani.","Every heartbeat here is yours.","I'd choose you in every language, in every lifetime.","Wherever you are, that's where my heart is.","You make far away feel close.","I can't wait for the day I never have to say goodbye.","Suhani, you're my favourite person in the whole world."];
+let mi=0,mt;
+function showMsg(){const e=q("msg");e.style.opacity=0;setTimeout(()=>{e.textContent=MSG[mi++%MSG.length];e.style.opacity=1},300);clearTimeout(mt);mt=setTimeout(()=>{e.style.opacity=0},6000)}
+q("b").addEventListener("click",e=>{if(!rend)return;const R=c.getBoundingClientRect();
+RC.setFromCamera(new THREE.Vector2((e.clientX-R.left)/R.width*2-1,-((e.clientY-R.top)/R.height)*2+1),cam);
+if(!RC.intersectObject(HG,true).length)return;
+play();showMsg();q("hint").style.display="none"});
+
+const UD=new Date(SY+1,M-1,D),ND=new Date();
+const isDay=location.hash=="#anniversary"||(ND.getMonth()==M-1&&ND.getDate()==D&&ND.getFullYear()>SY);
+const canOpen=isDay||ND>=UD;
+const yrs=Math.max(1,ND.getFullYear()-SY);
+function ord(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+const FB="My dearest Suhani,\n\nHappy Anniversary. I love you more than every language in the world can say.\n\nForever yours";
+let LT=null;
+function openLetter(){q("lm").style.display="flex";if(LT!==null)return;q("ltr").textContent="...";
+fetch("letter.txt",{cache:"no-cache"}).then(x=>x.ok?x.text():Promise.reject()).then(t=>{LT=t;q("ltr").textContent=t}).catch(()=>{LT=FB;q("ltr").textContent=FB})}
+q("ls").textContent=canOpen?"Tap to open ❤":"🔒 Opens on "+D+" "+MN[M-1]+" "+(SY+1)+" · "+Math.ceil((UD-ND)/864e5)+" days to go";
+q("lc").addEventListener("click",()=>{if(canOpen)openLetter();else q("ls").textContent="Not yet, my love ❤ come back on "+D+" "+MN[M-1]+" "+(SY+1)});
+q("lx").addEventListener("click",()=>{q("lm").style.display="none"});
+q("ao").addEventListener("click",()=>{q("ann").style.display="none";openLetter()});
+q("ax").addEventListener("click",()=>{q("ann").style.display="none"});
+const fw=q("fw"),fx=fw.getContext("2d");let FP=[];
+function fwr(){fw.width=innerWidth;fw.height=innerHeight}fwr();addEventListener("resize",fwr);
+function boom(x,y){const n=LITE?26:50,h=320+Math.random()*60;for(let i=0;i<n;i++){const a=Math.random()*6.283,sp=1+Math.random()*3.2;FP.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,h:Math.random()<0.4?45:h})}}
+function fwLoop(){requestAnimationFrame(fwLoop);
+fx.globalCompositeOperation="destination-out";fx.fillStyle="rgba(0,0,0,0.18)";fx.fillRect(0,0,fw.width,fw.height);
+fx.globalCompositeOperation="lighter";
+for(const p of FP){p.x+=p.vx;p.y+=p.vy;p.vy+=0.04;p.vx*=0.985;p.l-=0.012;fx.fillStyle="hsla("+p.h+",100%,"+(60+20*p.l)+"%,"+Math.max(0,p.l)+")";fx.beginPath();fx.arc(p.x,p.y,2,0,6.3);fx.fill()}
+FP=FP.filter(p=>p.l>0)}
+if(isDay){fw.style.display="block";fwLoop();boom(fw.width/2,fw.height*0.3);
+setInterval(()=>boom(Math.random()*fw.width,40+Math.random()*fw.height*0.5),LITE?1500:800);
+q("at").textContent="Happy "+ord(yrs)+" Anniversary";q("ann").style.display="flex"}
+</script></body></html>
