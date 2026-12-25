@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05030a">
+<title>Our Calendar</title>
+<style>
+:root{--bg1:#1c0f33;--bg2:#05030a;--tx:#fff;--mut:#ffffff99;--glass:#ffffff12;--glass2:#ffffff08;--gb:#ffffff22;--acc:#ff6b9a;--gold:#ffd27a;--shadow:0 12px 40px #0006}
+[data-theme=light]{--bg1:#fff3f6;--bg2:#ffe1ea;--tx:#3a1f2b;--mut:#3a1f2b99;--glass:#ffffffc0;--glass2:#ffffff80;--gb:#3a1f2b1f;--acc:#e0457b;--gold:#b8860b;--shadow:0 12px 30px #c06a8a33}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--tx);background:radial-gradient(var(--bg1),var(--bg2)) fixed;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s}
+button:active{transform:scale(.94)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+[data-theme=light] #sky{display:none}
+#app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{color:var(--mut);text-decoration:none;font-size:.85rem;padding:8px 10px;border-radius:12px;background:var(--glass2)}
+.ttl{flex:1;text-align:center}.ttl small{display:block;font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--acc)}.ttl h1{font-size:1.7rem;letter-spacing:.04em}
+.tools{display:flex;gap:8px}.tools button{width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid var(--gb);font-size:1.1rem}
+.tools .add{background:var(--acc);color:#fff;border-color:transparent}
+.glass{background:linear-gradient(145deg,var(--glass),var(--glass2));border:1px solid var(--gb);border-radius:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff26,var(--shadow)}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+#strip::-webkit-scrollbar{display:none}
+.card{flex:0 0 150px;scroll-snap-align:start;padding:12px;text-align:left;border-radius:16px;position:relative;overflow:hidden}
+.card b{display:block;font:1.7rem Georgia,serif}.card span{display:block;font-size:.72rem;color:var(--mut);margin-top:2px}.card em{font-style:normal;font-size:.78rem}
+.card.her{background:linear-gradient(145deg,#ff8fb133,#ffd27a22);border:1px solid #ff8fb166}
+.card.him{background:linear-gradient(145deg,#7fb2ff33,#ffd27a22);border:1px solid #7fb2ff66}
+.card.an{background:linear-gradient(145deg,#ff4d7a33,#ffffff10);border:1px solid #ff4d7a66}
+.card.today b{color:var(--gold)}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+#label{flex:1;text-align:center;font:1.25rem Georgia,serif}
+.bar button{width:40px;height:40px;border-radius:12px;background:var(--glass);border:1px solid var(--gb);font-size:1.3rem}
+.bar .td{width:auto;padding:0 14px;font-size:.85rem}
+.tabs{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:14px}
+.tabs button{flex:1;padding:9px 0;border-radius:11px;font-size:.85rem;color:var(--mut)}
+.tabs button.on{background:var(--acc);color:#fff;box-shadow:0 4px 18px #ff6b9a55}
+.grid{padding:10px 8px 8px;border-radius:20px}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.day{aspect-ratio:1/1.12;border-radius:12px;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:.9rem;position:relative;background:transparent;border:1px solid transparent}
+.day.out{opacity:.35}
+.day.today{border-color:var(--acc);box-shadow:0 0 14px #ff6b9a55}
+.day.sel{background:var(--acc);color:#fff}.day.sel .dot{box-shadow:0 0 0 1px #fff}
+.day .n{line-height:1.2}.day .em{position:absolute;top:1px;right:3px;font-size:.7rem}
+.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:6px}
+.dot{width:5px;height:5px;border-radius:50%}
+.day.bd{border-color:var(--gold)}
+.agenda{margin-top:14px}
+.agenda h3{font-size:1.15rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.agenda h3 small{font:.75rem system-ui;color:var(--mut)}
+.ev{display:flex;gap:10px;align-items:center;padding:11px 12px;margin-bottom:8px;border-radius:14px;position:relative;text-align:left;width:100%}
+.ev:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--c,var(--acc))}
+.ev .e{font-size:1.4rem;width:30px;text-align:center}.ev .t{flex:1;min-width:0}.ev .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.ev .t small{display:block;color:var(--mut);font-size:.74rem}.ev.done b{text-decoration:line-through;opacity:.55}
+.badge{display:inline-block;font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:9px;background:var(--glass);border:1px solid var(--gb);margin-right:4px}
+.badge.hol{background:#ff8a3d33;border-color:#ff8a3d88}.badge.bday{background:#ffd27a33;border-color:#ffd27a88}.badge.anniv{background:#ff4d7a33;border-color:#ff4d7a88}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--gb);display:grid;place-items:center;font-size:.8rem;flex:0 0 auto}.chk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:18px;font-size:.9rem}
+.week{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.week{grid-template-columns:repeat(7,1fr)}.week .ev{flex-direction:column;align-items:flex-start;padding-left:14px}}
+.wk-d{padding:10px;border-radius:16px}.wk-d.today{border-color:var(--acc)}
+.wk-d>h4{margin:0 0 8px;font:600 .8rem system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.wk-d.today>h4{color:var(--acc)}
+.mh{font:600 .72rem system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:16px 0 8px}
+.cd{margin-left:auto;font-size:.72rem;color:var(--acc);white-space:nowrap}
+#fab{position:fixed;right:18px;bottom:22px;width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;font-size:1.8rem;box-shadow:0 8px 28px #ff6b9a88;z-index:5;display:grid;place-items:center}
+#sheet{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:flex-end;justify-content:center;animation:fi .25s ease}
+#sheet[hidden]{display:none}
+.panel{width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 16px 28px;border-radius:24px 24px 0 0;background:linear-gradient(var(--bg1),var(--bg2));border:1px solid var(--gb);animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){#sheet{align-items:center}.panel{border-radius:24px}}
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.panel h2{font-size:1.4rem;margin-bottom:10px}.panel label{display:block;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
+.panel input,.panel textarea,.panel select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--gb);background:var(--glass);color:var(--tx);font:inherit}
+.panel textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent}.sw button.on{border-color:var(--tx);transform:scale(1.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:6px 11px;border-radius:16px;background:var(--glass);border:1px solid var(--gb);font-size:.82rem}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btns{display:flex;gap:10px;margin-top:18px}.btns button{flex:1;padding:13px;border-radius:14px;background:var(--glass);border:1px solid var(--gb)}
+.btns .pri{background:var(--acc);border-color:transparent;color:#fff}.btns .dng{color:#ff7a7a}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--gb)}.tg input{width:auto}
+.note{font-size:.8rem;color:var(--mut);margin:6px 0}
+.bd-hero{padding:18px;border-radius:20px;text-align:center;margin-bottom:12px}
+.bd-hero.her{background:linear-gradient(145deg,#ff8fb144,#ffd27a33)}.bd-hero.him{background:linear-gradient(145deg,#7fb2ff44,#ffd27a33)}.bd-hero.an{background:linear-gradient(145deg,#ff4d7a44,#ffffff14)}
+.bd-hero b{display:block;font:2.6rem Georgia,serif;color:var(--gold)}
+.mem{padding:10px 12px;margin-bottom:8px;border-radius:12px;position:relative;font-size:.92rem}.mem img{max-width:100%;border-radius:10px;margin-top:6px}
+.mem button{position:absolute;right:6px;top:6px;font-size:.8rem;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font-size:.85rem;opacity:0;transition:.3s;z-index:50;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<canvas id="sky"></canvas>
+<div id="app">
+<header class="top"><a class="back" href="index.html">← Our site</a><div class="ttl"><small>Our</small><h1>Calendar</h1></div><div class="tools"><button data-a="settings" aria-label="Settings">⚙</button><button class="add" data-a="add" aria-label="Add event">＋</button></div></header>
+<section id="strip" aria-label="Special days"></section>
+<nav class="bar"><button data-a="prev" aria-label="Previous">‹</button><div id="label"></div><button data-a="next" aria-label="Next">›</button><button class="td" data-a="today">Today</button></nav>
+<div class="tabs glass" id="tabs"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button><button data-v="upcoming">Upcoming</button></div>
+<main id="view"></main>
+</div>
+<button id="fab" data-a="add" aria-label="Add event">＋</button>
+<div id="sheet" hidden></div><div id="toast" role="status"></div>
+<script>
+/*ENGINE_START*/
+const CE={};
+(function(){
+const rad=x=>x*Math.PI/180,nrm=x=>((x%360)+360)%360,DAY=86400000,IST=19800000;
+const jd=ms=>ms/DAY+2440587.5,ms=j=>(j-2440587.5)*DAY;
+function sunLon(j){const T=(j-2451545)/36525,L0=280.46646+36000.76983*T+0.0003032*T*T,M=357.52911+35999.05029*T-0.0001537*T*T;
+const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(rad(M))+(0.019993-0.000101*T)*Math.sin(rad(2*M))+0.000289*Math.sin(rad(3*M));
+return nrm(L0+C-0.00569-0.00478*Math.sin(rad(125.04-1934.136*T)))}
+const MT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]];
+function moonLon(j){const T=(j-2451545)/36525,T2=T*T,T3=T2*T,T4=T3*T;
+const Lp=nrm(218.3164477+481267.88123421*T-0.0015786*T2+T3/538841-T4/65194000),D=nrm(297.8501921+445267.1114034*T-0.0018819*T2+T3/545868-T4/113065000),M=nrm(357.5291092+35999.0502909*T-0.0001536*T2+T3/24490000),Mp=nrm(134.9633964+477198.8675055*T+0.0087414*T2+T3/69699-T4/14712000),F=nrm(93.2720950+483202.0175233*T-0.0036539*T2-T3/3526000+T4/863310000);
+const A1=nrm(119.75+131.849*T),A2=nrm(53.09+479264.29*T),E=1-0.002516*T-0.0000074*T2;let s=0;
+for(const r of MT){const a=Math.abs(r[1]),e=a==1?E:a==2?E*E:1;s+=r[4]*e*Math.sin(rad(r[0]*D+r[1]*M+r[2]*Mp+r[3]*F))}
+s+=3958*Math.sin(rad(A1))+1962*Math.sin(rad(Lp-F))+318*Math.sin(rad(A2));
+return nrm(Lp+s/1e6-0.00478*Math.sin(rad(125.04-1934.136*T)))}
+const ayan=j=>23.853+(j-2451545)/365.25*0.013969;
+const phase=j=>nrm(moonLon(j)-sunLon(j));
+CE.sunLon=sunLon;CE.moonLon=moonLon;CE.phase=phase;
+function crossing(target,t){let j=jd(t);for(let i=0;i<12;i++){let d=((target-phase(j)+540)%360)-180;j+=d/12.19;if(Math.abs(d)<1e-6)break}return ms(j)}
+function sidCross(target,t){let j=jd(t);for(let i=0;i<12;i++){let d=((target-nrm(sunLon(j)-ayan(j))+540)%360)-180;j+=d/0.9856;if(Math.abs(d)<1e-6)break}return ms(j)}
+CE.crossing=crossing;
+const tithiAt=t=>Math.floor(phase(jd(t))/12)+1;
+const karanaAt=t=>Math.floor(phase(jd(t))/6)+1;
+const bhadra=t=>{const k=karanaAt(t);return k>=2&&k<=57&&(k-2)%7==6};
+CE.tithiAt=tithiAt;
+const LAT=28.6139,LON=77.209;
+function sun(y,m,d){const doy=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/DAY)+1,n=(y%4==0&&(y%100!=0||y%400==0))?366:365,g=2*Math.PI/n*(doy-1+(6-12)/24);
+const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+const ha=Math.acos(Math.cos(rad(90.833))/(Math.cos(rad(LAT))*Math.cos(dec))-Math.tan(rad(LAT))*Math.tan(dec))*180/Math.PI,b=Date.UTC(y,m-1,d);
+return{rise:b+(720-4*(LON+ha)-eq)*60000,set:b+(720-4*(LON-ha)-eq)*60000}}
+CE.sun=sun;
+function newMoons(t0,t1){const out=[];let k=Math.floor((jd(t0)-2451550.09766)/29.530588861)-1;
+for(;;k++){const g=ms(2451550.09766+29.530588861*k),t=crossing(0,g);if(t>t1)break;if(t>=t0)out.push(t)}return out}
+function months(Y){const nm=newMoons(Date.UTC(Y-1,10,1),Date.UTC(Y+1,2,1)),R=nm.map(t=>Math.floor(nrm(sunLon(jd(t))-ayan(jd(t)))/30)),o=[];
+for(let i=0;i<nm.length-1;i++)o.push({s:nm[i],e:nm[i+1],n:(R[i]+1)%12,adhika:R[i]==R[i+1]});return o}
+CE.months=months;
+const istDate=t=>{const d=new Date(t+IST);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]};
+const ov=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+const iso=a=>a[0]+"-"+String(a[1]).padStart(2,"0")+"-"+String(a[2]).padStart(2,"0");
+function tIv(k,near){const a=((k-1)*12)%360,b=(k*12)%360;return[crossing(a,near),crossing(b,near)]}
+function lunar(Y,mon,tithi,pick){const res=[];
+for(const M of months(Y)){if(M.n!=mon||M.adhika)continue;
+// the tithi interval inside this month
+const mid=M.s+(M.e-M.s)*((tithi-0.5)/30),[s,e]=tIv(tithi,mid);
+const d0=Date.UTC(...istDate(s).map((v,i)=>i==1?v-1:v))-IST,d1=Date.UTC(...istDate(e).map((v,i)=>i==1?v-1:v))-IST;
+const cands=[];for(let x=d0;x<=d1;x+=DAY){const a=istDate(x+IST+12*3600000);const u=sun(a[0],a[1],a[2]);cands.push({a:a,rise:u.rise,set:u.set,dayStart:x})}
+const r=pick(cands,s,e);if(r&&r[0]==Y)res.push(r)}
+return res[0]||null}
+const byOverlap=(win)=>(c,s,e)=>{let best=null,bo=0;for(const x of c){const[w0,w1]=win(x);const o=ov(s,e,w0,w1);if(o>bo+60000){bo=o;best=x}}return best?best.a:(c.find(x=>s<=x.rise&&x.rise<e)||{}).a||null};
+const aparahna=x=>[x.rise+(x.set-x.rise)*0.6,x.rise+(x.set-x.rise)*0.8];
+const madhyahna=x=>[x.rise+(x.set-x.rise)*0.4,x.rise+(x.set-x.rise)*0.6];
+const pradosh=x=>[x.set,x.set+144*60000];
+const udaya=(c,s,e)=>{const x=c.find(x=>s<=x.rise&&x.rise<e);return x?x.a:null};
+function holi(Y){let dahan=null;
+const f=lunar(Y,11,15,(c,s,e)=>{ // first day with a Bhadra-free purnima window between sunset and midnight
+for(const x of c){const w0=x.set,w1=x.dayStart+IST+0+86400000-IST+0;let t=Math.max(w0,s);const end=Math.min(x.dayStart+DAY+0,e);
+let n=0;for(;t<Math.min(end,w0+6*3600000);t+=300000){if(t>=s&&t<e&&!bhadra(t)&&++n>=3)return x.a}}
+return udaya(c,s,e)});
+if(!f)return null;const d=new Date(Date.UTC(f[0],f[1]-1,f[2])+DAY);return{dahan:f,holi:[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}}
+function rakhi(Y){return lunar(Y,4,15,(c,s,e)=>{let best=null,bo=0;for(const x of c){const[w0,w1]=aparahna(x);let o=0;for(let t=Math.max(w0,s);t<Math.min(w1,e);t+=300000)if(!bhadra(t))o+=300000;if(o>bo&&o>=900000){bo=o;best=x}}return best?best.a:udaya(c,s,e)})}
+function sankranti(Y){const t=sidCross(270,Date.UTC(Y,0,14,6,30)),a=istDate(t),u=sun(a[0],a[1],a[2]);if(a[1]!=1)return null;
+return t>u.set?istDate(t+DAY):a}
+CE.festivals=function(Y){const o={};
+o.sankranti=sankranti(Y);const h=holi(Y);if(h){o.holika=h.dahan;o.holi=h.holi}
+o.rakhi=rakhi(Y);o.janmashtami=lunar(Y,4,23,udaya);o.ganesh=lunar(Y,5,4,byOverlap(madhyahna));
+o.dussehra=lunar(Y,6,10,byOverlap(aparahna));o.diwali=lunar(Y,6,30,byOverlap(pradosh));o.bhaidooj=lunar(Y,7,2,byOverlap(aparahna));return o};
+CE.iso=iso;
+/* Islamic: Eid dates from the Hijri calendar, with an offset for local moon sighting */
+function hijri(Y,hm,hd,off){const out=[];let fmt;
+for(const cal of["islamic-umalqura","islamic-civil","islamic"]){try{fmt=new Intl.DateTimeFormat("en-u-ca-"+cal+"-nu-latn",{day:"numeric",month:"numeric",timeZone:"UTC"});fmt.format(0);break}catch(e){fmt=null}}
+if(!fmt)return out;
+for(let t=Date.UTC(Y,0,1)-2*DAY;t<=Date.UTC(Y,11,31)+2*DAY;t+=DAY){const p=fmt.formatToParts(t),m=+p.find(x=>x.type=="month").value,d=+p.find(x=>x.type=="day").value;
+if(m==hm&&d==hd){const x=new Date(t+off*DAY);if(x.getUTCFullYear()==Y)out.push([Y,x.getUTCMonth()+1,x.getUTCDate()])}}return out}
+CE.eid=(Y,off)=>({fitr:hijri(Y,10,1,off),adha:hijri(Y,12,10,off)});
+})();
+/*ENGINE_END*/
+/*LOGIC_START*/
+const L={};
+(function(){
+const pad=n=>String(n).padStart(2,"0"),dstr=(y,m,d)=>y+"-"+pad(m)+"-"+pad(d),parse=s=>s.split("-").map(Number);
+const dn=s=>{const a=parse(s);return Math.round(Date.UTC(a[0],a[1]-1,a[2])/86400000)};
+const fromDn=n=>{const d=new Date(n*86400000);return dstr(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())};
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const dow=s=>((dn(s)%7)+11)%7;
+const addDays=(s,n)=>fromDn(dn(s)+n);
+const valid=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;const a=parse(s);return a[1]>=1&&a[1]<=12&&a[2]>=1&&a[2]<=dim(a[0],a[1])};
+const nth=(y,m,wd,n)=>dstr(y,m,1+((wd-new Date(Date.UTC(y,m-1,1)).getUTCDay()+7)%7)+(n-1)*7);
+Object.assign(L,{pad,dstr,parse,dn,fromDn,dim,dow,addDays,valid,nth});
+/* ---- fixed personal dates: permanent, never editable ---- */
+L.BDAY_HER=Object.freeze({m:3,d:13});L.BDAY_HIM=Object.freeze({m:5,d:3});L.ANNIV=Object.freeze({m:2,d:5,y:2026});
+L.SYS_REMIND=[7,3,1,0];
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};L.ord=ord;
+L.KIND={hol:"Public holiday",reg:"Regional / optional holiday",obs:"Observance"};
+L.CAT={love:{n:"Love",c:"#ff6b9a"},friendship:{n:"Friendship",c:"#ffb347"},personal:{n:"Personal days",c:"#c08bff"},indian:{n:"Indian festivals & holidays",c:"#ff8a3d"},international:{n:"International days",c:"#5fc7ff"}};
+const FIX=[["rose","Rose Day","🌹","love","obs",2,7],["propose","Propose Day","💍","love","obs",2,8],["choco","Chocolate Day","🍫","love","obs",2,9],["teddy","Teddy Day","🧸","love","obs",2,10],["promise","Promise Day","🤝","love","obs",2,11],["hug","Hug Day","🤗","love","obs",2,12],["kiss","Kiss Day","💋","love","obs",2,13],["valentine","Valentine's Day","❤️","love","obs",2,14],["valweek","Valentine's Week begins","💝","love","obs",2,7,"Valentine's Week runs 7–14 February"],
+["gfday","Girlfriend's Day","💕","love","obs",8,1,"National Girlfriend Day"],["bfday","Boyfriend's Day","💙","love","obs",10,3,"National Boyfriend Day"],
+["bestfriends","Best Friends Day","👯","friendship","obs",6,8,"National Best Friends Day"],["intfriend","International Day of Friendship","🤝","friendship","obs",7,30,"Declared by the United Nations"],
+["newyear","New Year's Day","🎆","indian","obs",1,1,"Not a central-government gazetted holiday"],["republic","Republic Day","🇮🇳","indian","hol",1,26],["independence","Independence Day","🇮🇳","indian","hol",8,15],["gandhi","Gandhi Jayanti","🕊️","indian","hol",10,2],["christmas","Christmas","🎄","indian","hol",12,25],
+["women","International Women's Day","👩","international","obs",3,8],["men","International Men's Day","👨","international","obs",11,19],["teachers","Teachers' Day","📚","international","obs",9,5,"Observed in India on 5 September"],["children","Children's Day","🧒","international","obs",11,14,"Observed in India on 14 November"],["earth","Earth Day","🌍","international","obs",4,22],["music","World Music Day","🎵","international","obs",6,21],["happiness","International Day of Happiness","😊","international","obs",3,20],["environment","World Environment Day","🌱","international","obs",6,5],["kindness","World Kindness Day","🤲","international","obs",11,13],["peace","International Day of Peace","☮️","international","obs",9,21]];
+const RULE=[["mother","Mother's Day","💐","personal","obs",Y=>nth(Y,5,0,2),"Second Sunday of May"],["father","Father's Day","👔","personal","obs",Y=>nth(Y,6,0,3),"Third Sunday of June"],["friendin","Friendship Day (India)","🤞","friendship","obs",Y=>nth(Y,8,0,1),"First Sunday of August"],["wifeday","Wife Appreciation Day","💍","love","obs",Y=>nth(Y,9,0,3),"Third Sunday of September"]];
+const MOV=[["sankranti","Makar Sankranti","🪁","indian","reg","Sun enters Makara; if that happens after sunset, the day after is observed"],["holika","Holika Dahan","🔥","indian","obs","Night before Holi"],["holi","Holi","🎨","indian","hol"],["rakhi","Raksha Bandhan","🧵","indian","reg"],["janmashtami","Janmashtami","🦚","indian","hol","Vaishnava (sunrise Ashtami) date"],["ganesh","Ganesh Chaturthi","🐘","indian","reg"],["dussehra","Dussehra","🏹","indian","hol","Vijaya Dashami"],["diwali","Diwali","🪔","indian","hol","Lakshmi Puja day"],["bhaidooj","Bhai Dooj","👫","indian","reg"]];
+L.MOVABLE=MOV.map(m=>[m[0],m[1]]).concat([["fitr","Eid al-Fitr"],["adha","Eid al-Adha"]]);
+const cache={};
+L.occasions=function(Y,set){set=set||{};const cats=set.cats||{},sh=set.shifts||{},eo=set.eidOff==null?1:set.eidOff,key=Y+"|"+eo+"|"+JSON.stringify(sh);
+if(!cache[key]){const out=[],add=(id,t,e,c,k,date,note)=>{if(sh[id])date=addDays(date,sh[id]);out.push({sys:true,id:"sys:"+id+":"+date,sid:id,title:t,emoji:e,cat:c,kind:k,date:date,note:note||""})};
+for(const f of FIX)add(f[0],f[1],f[2],f[3],f[4],dstr(Y,f[5],f[6]),f[7]);
+for(const r of RULE)add(r[0],r[1],r[2],r[3],r[4],r[5](Y),r[6]);
+const F=CE.festivals(Y);
+for(const m of MOV){const v=F[m[0]];if(v)add(m[0],m[1],m[2],m[3],m[4],dstr(v[0],v[1],v[2]),(m[5]||"")+(m[5]?" · ":"")+"Calculated for Delhi; local observance can differ by a day")}
+const E=CE.eid(Y,eo);
+E.fitr.forEach(v=>add("fitr","Eid al-Fitr","🌙","indian","hol",dstr(v[0],v[1],v[2]),"Expected date; depends on moon sighting (can differ by a day)"));
+E.adha.forEach(v=>add("adha","Eid al-Adha","🐑","indian","hol",dstr(v[0],v[1],v[2]),"Expected date; depends on moon sighting (can differ by a day)"));
+cache[key]=out}
+const sel=set.informal===false?(e=>e.kind!="obs"):(()=>true);
+return cache[key].filter(e=>cats[e.cat]!==false&&sel(e)&&+e.date.slice(0,4)==Y)};
+L.personal=function(Y,role){const him=role!="her",o=[];
+o.push({sys:true,per:"her",id:"per:her:"+Y,title:him?"Her Birthday ❤️":"My Birthday ❤️",emoji:"🎂",cat:"birthday",kind:"bday",date:dstr(Y,3,13),color:"#ff8fb1"});
+o.push({sys:true,per:"him",id:"per:him:"+Y,title:him?"My Birthday 🎉":"His Birthday 🎉",emoji:"🎉",cat:"birthday",kind:"bday",date:dstr(Y,5,3),color:"#7fb2ff"});
+if(Y>=L.ANNIV.y)o.push({sys:true,per:"anniv",id:"per:anniv:"+Y,title:Y==L.ANNIV.y?"We became us 💞":ord(Y-L.ANNIV.y)+" Anniversary 💞",emoji:"💞",cat:"anniversary",kind:"anniv",date:dstr(Y,2,5),color:"#ff4d7a"});
+return o};
+/* ---- recurrence: returns date strings of every occurrence inside [from,to] ---- */
+L.occ=function(ev,from,to){const out=[],s=ev.date;if(!valid(s))return out;const r=ev.rep||{t:"none"},n=Math.max(1,r.n|0||1),last=r.until&&valid(r.until)?r.until:null;const lim=d=>d>=from&&d<=to&&(!last||d<=last);
+if(r.t=="none"||!r.t){if(lim(s))out.push(s);return out}
+const a=parse(s),sd=dn(s);let c=0;
+if(r.t=="daily"||r.t=="weekly"){const st=(r.t=="daily"?1:7)*n;let k=Math.max(0,Math.ceil((dn(from)-sd)/st));for(;c++<4000;k++){const d=fromDn(sd+k*st);if(d>to||(last&&d>last))break;if(d>=from)out.push(d)}}
+else if(r.t=="monthly"){const m0=a[0]*12+a[1]-1,fm=parse(from);let k=Math.max(0,Math.floor((fm[0]*12+fm[1]-1-m0)/n)-1);for(;c++<4000;k++){const mm=m0+k*n,y=Math.floor(mm/12),m=mm%12+1,d=dstr(y,m,Math.min(a[2],dim(y,m)));if(d>to||(last&&d>last))break;if(d>=from&&d>=s)out.push(d)}}
+else if(r.t=="yearly"){const ty=parse(to)[0];let y=Math.max(a[0],parse(from)[0]-1);y+=((y-a[0])%n+n)%n?n-((y-a[0])%n):0;for(;y<=ty+1&&c++<400;y+=n){const d=dstr(y,a[1],Math.min(a[2],dim(y,a[1])));if(d>to||(last&&d>last))break;if(d>=from&&d>=s)out.push(d)}}
+return out};
+L.dupKey=e=>(e.title||"").trim().toLowerCase()+"|"+e.date+"|"+(e.allDay?"":e.time||"")+"|"+((e.rep&&e.rep.t)||"none")+((e.rep&&e.rep.n)||1);
+/* ---- countdowns ---- */
+L.next=function(today,m,d){const y=parse(today)[0];let t=dstr(y,m,Math.min(d,dim(y,m)));if(t<today){t=dstr(y+1,m,Math.min(d,dim(y+1,m)))}return{date:t,days:dn(t)-dn(today)}};
+L.together=today=>Math.max(0,dn(today)-dn(dstr(L.ANNIV.y,L.ANNIV.m,L.ANNIV.d)));
+/* ---- reminders: every reminder moment (local wall time) for an event ---- */
+L.reminders=function(ev,from,to){const out=[],rem=ev.rem||[];if(!rem.length)return out;
+for(const d of L.occ(ev,addDays(from,-31),addDays(to,31)))for(const r of rem){const day=addDays(d,-(r.d|0)),t=r.t||"09:00";if(day>=from&&day<=to)out.push({key:ev.id+"|"+d+"|"+(r.d|0)+"|"+t,id:ev.id,occ:d,at:day+"T"+t,title:ev.title,days:r.d|0})}
+return out.sort((a,b)=>a.at<b.at?-1:1)};
+/* ---- ICS ---- */
+const esc=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"),unesc=s=>String(s||"").replace(/\\n/gi,"\n").replace(/\\([,;\\])/g,"$1");
+const d8=s=>s.replace(/-/g,"");
+L.toICS=function(events,extra){const o=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Our Calendar//EN","CALSCALE:GREGORIAN"],now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+const one=(e)=>{o.push("BEGIN:VEVENT","UID:"+e.id+"@our-calendar","DTSTAMP:"+now,"SUMMARY:"+esc((e.emoji?e.emoji+" ":"")+e.title));
+if(e.desc)o.push("DESCRIPTION:"+esc(e.desc));
+let startMin=0;if(e.allDay||!e.time)o.push("DTSTART;VALUE=DATE:"+d8(e.date));else{o.push("DTSTART:"+d8(e.date)+"T"+e.time.replace(":","")+"00");startMin=+e.time.slice(0,2)*60+ +e.time.slice(3,5)}
+const r=e.rep||{t:"none"};if(r.t&&r.t!="none"){let s="RRULE:FREQ="+{daily:"DAILY",weekly:"WEEKLY",monthly:"MONTHLY",yearly:"YEARLY"}[r.t]+";INTERVAL="+(r.n||1);if(r.until)s+=";UNTIL="+d8(r.until);o.push(s)}
+for(const m of e.rem||[]){const t=m.t||"09:00",min=(m.d|0)*1440+startMin-(+t.slice(0,2)*60+ +t.slice(3,5));o.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(e.title),"TRIGGER:-PT"+Math.max(0,min)+"M","END:VALARM")}
+o.push("END:VEVENT")};
+events.forEach(one);(extra||[]).forEach(one);o.push("END:VCALENDAR");return o.join("\r\n")+"\r\n"};
+L.fromICS=function(txt){const lines=txt.replace(/\r\n[ \t]/g,"").replace(/\n[ \t]/g,"").split(/\r?\n/),out=[];let cur=null,al=null;
+for(const ln of lines){if(ln=="BEGIN:VEVENT"){cur={rem:[],rep:{t:"none",n:1,until:""}};continue}if(ln=="END:VEVENT"){if(cur&&cur.title&&cur.date){cur._rawRem=cur._rawRem||[];out.push(cur)}cur=null;continue}if(!cur)continue;
+if(ln=="BEGIN:VALARM"){al={};continue}if(ln=="END:VALARM"){if(al&&al.trig)(cur._rawRem=cur._rawRem||[]).push(al.trig);al=null;continue}
+const i=ln.indexOf(":");if(i<0)continue;const k=ln.slice(0,i).split(";")[0].toUpperCase(),v=ln.slice(i+1);
+if(al){if(k=="TRIGGER")al.trig=v;continue}
+if(k=="SUMMARY")cur.title=unesc(v);else if(k=="DESCRIPTION")cur.desc=unesc(v);else if(k=="UID")cur.uid=v;
+else if(k=="DTSTART"){const m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(m){cur.date=m[1]+"-"+m[2]+"-"+m[3];if(m[4]){cur.time=m[4]+":"+m[5];cur.allDay=false}else{cur.allDay=true;cur.time=""}}}
+else if(k=="RRULE"){const p={};v.split(";").forEach(x=>{const q=x.split("=");p[q[0]]=q[1]});const f={DAILY:"daily",WEEKLY:"weekly",MONTHLY:"monthly",YEARLY:"yearly"}[p.FREQ];if(f){cur.rep={t:f,n:+p.INTERVAL||1,until:p.UNTIL?p.UNTIL.slice(0,4)+"-"+p.UNTIL.slice(4,6)+"-"+p.UNTIL.slice(6,8):""}}}}
+for(const e of out){const sm=e.allDay?0:(+e.time.slice(0,2)*60+ +e.time.slice(3,5));e.rem=[];
+for(const t of e._rawRem||[]){const m=t.match(/^-?P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/);if(!m)continue;const min=(+m[1]||0)*1440+(+m[2]||0)*60+(+m[3]||0),total=min-sm,d=Math.ceil(Math.max(0,total)/1440),at=d*1440-total;e.rem.push({d:d,t:pad(Math.floor(at/60)%24)+":"+pad(at%60)})}
+delete e._rawRem;e.emoji="";e.color="#ff6b9a"}
+return out};
+})();
+/*LOGIC_END*/
+/*UI_START*/
+(()=>{
+const $=s=>document.querySelector(s),LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const todayS=()=>{const n=new Date();return L.dstr(n.getFullYear(),n.getMonth()+1,n.getDate())};
+const DEF={cats:{},eidOff:1,shifts:{},informal:true,wk:0,theme:"auto",role:"him"};
+const stored=LS.get("cal.settings.v1",null);
+const S={view:"month",cur:todayS(),sel:todayS(),events:LS.get("cal.events.v1",[]),set:Object.assign({},DEF,stored||{}),bmeta:LS.get("cal.bmeta.v1",{})};
+["her","him","anniv"].forEach(k=>{S.bmeta[k]=S.bmeta[k]||{message:"",memories:[]}});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)};
+const save=()=>{const ok=LS.set("cal.events.v1",S.events)&&LS.set("cal.settings.v1",S.set)&&LS.set("cal.bmeta.v1",S.bmeta);if(!ok)toast("Could not save: phone storage is full");return ok};
+/* ---------- images (IndexedDB) ---------- */
+const IMG=(()=>{let db=null,tried=false;const open=()=>new Promise(r=>{if(!window.indexedDB)return r(null);try{const q=indexedDB.open("our-calendar",1);q.onupgradeneeded=()=>q.result.createObjectStore("img");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const get=async()=>{if(!tried){tried=true;db=await open()}return db};
+const tx=async(mode,fn)=>{const d=await get();if(!d)return null;return new Promise(r=>{try{const t=d.transaction("img",mode),q=fn(t.objectStore("img"));t.oncomplete=()=>r(q&&q.result!==undefined?q.result:true);t.onerror=()=>r(null)}catch(e){r(null)}})};
+return{put:(id,b)=>tx("readwrite",s=>s.put(b,id)),get:id=>tx("readonly",s=>s.get(id)),del:id=>tx("readwrite",s=>s.delete(id))}})();
+const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1100/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej()},"image/jpeg",.82)};i.onerror=()=>rej();i.src=u});
+const urls={};const imgURL=async id=>{if(urls[id])return urls[id];const b=await IMG.get(id);if(b&&b!==true)return urls[id]=URL.createObjectURL(b);return null};
+const hydrate=()=>document.querySelectorAll("img[data-img]").forEach(async el=>{const u=await imgURL(el.dataset.img);if(u)el.src=u});
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+/* ---------- formatting ---------- */
+const utc=s=>new Date(L.dn(s)*86400000);
+const fmtLong=s=>utc(s).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const fmtShort=s=>utc(s).toLocaleDateString(undefined,{day:"numeric",month:"short",timeZone:"UTC"});
+const fmtMonth=s=>utc(s).toLocaleDateString(undefined,{month:"long",year:"numeric",timeZone:"UTC"});
+const fmtTime=t=>t?new Date(Date.UTC(2000,0,1,+t.slice(0,2),+t.slice(3,5))).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit",timeZone:"UTC"}):"";
+const rel=d=>{const n=L.dn(d)-L.dn(todayS());return n==0?"Today":n==1?"Tomorrow":n==-1?"Yesterday":n>0?"in "+n+" days":-n+" days ago"};
+/* ---------- items on the calendar ---------- */
+const colorOf=it=>it.color||(it.sys&&L.CAT[it.cat]?L.CAT[it.cat].c:"#ff6b9a");
+const rank=it=>it.per?0:it.custom?1:it.kind=="hol"?2:it.kind=="reg"?3:4;
+const cmp=(a,b)=>rank(a)-rank(b)||((a.time||"")<(b.time||"")?-1:(a.time||"")>(b.time||"")?1:0);
+function items(from,to){const map={},add=(d,it)=>{(map[d]=map[d]||[]).push(it)};
+for(let Y=+from.slice(0,4);Y<=+to.slice(0,4);Y++){for(const p of L.personal(Y,S.set.role))if(p.date>=from&&p.date<=to)add(p.date,p);
+for(const o of L.occasions(Y,S.set))if(o.date>=from&&o.date<=to)add(o.date,o)}
+for(const ev of S.events)for(const d of L.occ(ev,from,to))add(d,{custom:true,ev:ev,id:ev.id,date:d,title:ev.title,emoji:ev.emoji,color:ev.color,time:ev.allDay?"":ev.time,done:!!(ev.done&&ev.done[d])});
+for(const d in map)map[d].sort(cmp);return map}
+function itemHTML(it,cd){const c=colorOf(it);let sub="";
+if(it.custom)sub=(it.time?fmtTime(it.time):"All day")+(it.ev.rep&&it.ev.rep.t!="none"?" · repeats "+it.ev.rep.t:"");
+else if(it.per)sub='<span class="badge '+(it.per=="anniv"?"anniv":"bday")+'">'+(it.per=="anniv"?"Anniversary":"Birthday")+"</span>"+rel(it.date);
+else sub='<span class="badge '+(it.kind=="hol"?"hol":"")+'">'+L.KIND[it.kind]+"</span>"+esc(L.CAT[it.cat].n);
+const act=it.custom?"ev:"+it.id+":"+it.date:it.per?"per:"+it.per+":"+it.date:"sys:"+it.id;
+return '<div class="ev glass'+(it.done?" done":"")+'" role="button" tabindex="0" style="--c:'+c+'" data-a="'+act+'"><span class="e">'+esc(it.emoji||"✨")+'</span><span class="t"><b>'+esc(it.title)+"</b><small>"+sub+"</small></span>"+(cd?'<span class="cd">'+esc(cd)+"</span>":"")+(it.custom?'<span class="chk'+(it.done?" on":"")+'" data-a="done:'+it.id+":"+it.date+'">'+(it.done?"✓":"")+"</span>":"")+"</div>"}
+function agenda(d){const its=(items(d,d)[d]||[]);return '<div class="agenda"><h3>'+esc(fmtLong(d))+"<small>"+rel(d)+"</small></h3>"+(its.length?its.map(itemHTML).join(""):'<div class="empty">Nothing planned. Tap ＋ to add something for this day.</div>')+"</div>"}
+/* ---------- views ---------- */
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function viewMonth(){const[y,m]=L.parse(S.cur),first=L.dstr(y,m,1),off=(L.dow(first)-S.set.wk+7)%7,rows=Math.ceil((off+L.dim(y,m))/7),start=L.addDays(first,-off),map=items(start,L.addDays(start,rows*7-1)),t=todayS();
+let h='<div class="glass grid"><div class="wd">';for(let i=0;i<7;i++)h+="<div>"+WD[(i+S.set.wk)%7]+"</div>";h+='</div><div class="days">';
+for(let i=0;i<rows*7;i++){const d=L.addDays(start,i),its=map[d]||[],out=L.parse(d)[1]!=m,per=its.find(x=>x.per);
+h+='<button class="day'+(out?" out":"")+(d==t?" today":"")+(d==S.sel?" sel":"")+(per?" bd":"")+'" data-a="day:'+d+'" aria-label="'+esc(fmtLong(d))+'"><span class="n">'+L.parse(d)[2]+"</span>"+(per?'<span class="em">'+per.emoji+"</span>":"")+'<span class="dots">'+its.slice(0,4).map(x=>'<i class="dot" style="background:'+colorOf(x)+'"></i>').join("")+"</span></button>"}
+return h+"</div></div>"+agenda(S.sel)}
+const weekStart=d=>L.addDays(d,-((L.dow(d)-S.set.wk+7)%7));
+function viewWeek(){const s=weekStart(S.cur),map=items(s,L.addDays(s,6)),t=todayS();let h='<div class="week">';
+for(let i=0;i<7;i++){const d=L.addDays(s,i),its=map[d]||[];h+='<div class="wk-d glass'+(d==t?" today":"")+'"><h4>'+WD[L.dow(d)]+" "+fmtShort(d)+"</h4>"+(its.length?its.map(itemHTML).join(""):'<div class="empty">—</div>')+"</div>"}
+return h+"</div>"}
+const viewDay=()=>agenda(S.cur);
+function viewUp(){const t=todayS(),map=items(t,L.addDays(t,200)),ds=Object.keys(map).sort();let h="",mo="",n=0;
+for(const d of ds){for(const it of map[d]){if(n++>160)break;const m=fmtMonth(d);if(m!=mo){mo=m;h+='<div class="mh">'+esc(m)+"</div>"}h+=itemHTML(it,rel(d))}}
+return h||'<div class="empty">Nothing coming up.</div>'}
+function strip(){const t=todayS(),her=L.next(t,3,13),him=L.next(t,5,3),an=L.next(t,2,5),R=S.set.role=="her",hn=R?"My birthday":"Her birthday",mn=R?"His birthday":"My birthday";
+const card=(cls,e,nm,x,key)=>'<button class="card glass '+cls+(x.days==0?" today":"")+'" data-a="per:'+key+":"+x.date+'"><span>'+e+" "+nm+"</span><b>"+(x.days==0?"Today!":x.days)+"</b><span>"+(x.days==0?"Happy "+(key=="anniv"?"anniversary":"birthday")+" ❤️":x.days==1?"day to go":"days to go")+"</span></button>";
+let nx=null;const map=items(L.addDays(t,1),L.addDays(t,400));for(const d of Object.keys(map).sort()){const f=map[d].find(x=>!x.per&&(x.custom||x.kind!="obs"||x.cat=="love"));if(f){nx=f;break}}
+return card("her","🎂",hn,her,"her")+card("him","🎉",mn,him,"him")+card("an","💞","Anniversary",an,"anniv")+'<div class="card glass"><span>💑 Together</span><b>'+L.together(t)+"</b><span>days</span></div>"+(nx?'<button class="card glass" data-a="'+(nx.custom?"ev:"+nx.id+":"+nx.date:"sys:"+nx.id)+'"><span>'+esc(nx.emoji||"✨")+" Next special day</span><em>"+esc(nx.title)+"</em><span>"+rel(nx.date)+"</span></button>":"")}
+function render(){document.documentElement.dataset.theme=S.set.theme=="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):S.set.theme;
+$("#strip").innerHTML=strip();
+const v=S.view;$("#label").textContent=v=="month"?fmtMonth(S.cur):v=="week"?fmtShort(weekStart(S.cur))+" – "+fmtShort(L.addDays(weekStart(S.cur),6)):v=="day"?utc(S.cur).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}):"Coming up";
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+$("#view").innerHTML=v=="month"?viewMonth():v=="week"?viewWeek():v=="day"?viewDay():viewUp();hydrate()}
+function nav(n){const[y,m,d]=L.parse(S.cur);if(S.view=="month"){const mm=y*12+m-1+n,Y=Math.floor(mm/12),M=mm%12+1;S.cur=S.sel=L.dstr(Y,M,Math.min(d,L.dim(Y,M)))}else if(S.view=="week")S.cur=S.sel=L.addDays(S.cur,7*n);else if(S.view=="day")S.cur=S.sel=L.addDays(S.cur,n);render()}
+/* ---------- sheets ---------- */
+const sheet=$("#sheet");let ED=null,restore="merge",LOCK=false;
+const open=h=>{sheet.innerHTML='<div class="panel">'+h+"</div>";sheet.hidden=false;hydrate()};
+const close=()=>{sheet.hidden=true;sheet.innerHTML="";ED=null;LOCK=false};
+const COLORS=["#ff6b9a","#ff4d7a","#ffb347","#ffd27a","#7fd18b","#5fc7ff","#7fb2ff","#c08bff"],EMO=["❤️","🎂","🎁","✈️","🍽️","🎬","💍","🌹","📍","⭐","🎵","📞"];
+function openEditor(id,date){const ev=id?S.events.find(e=>e.id==id):null;
+const e=ev?JSON.parse(JSON.stringify(ev)):{id:null,title:"",emoji:"✨",color:"#ff6b9a",date:date||S.sel,time:"",allDay:true,desc:"",notes:"",img:"",rep:{t:"none",n:1,until:""},rem:[{d:0,t:"09:00"}],shared:true,done:{}};
+ED={e:e,isNew:!ev,blob:null,oldImg:e.img};drawEditor()}
+const PRE=[7,3,1,0];
+function drawEditor(){const e=ED.e,rt=(e.rem[0]&&e.rem[0].t)||"09:00";
+const chip=(d,l)=>'<button type="button" class="chip'+(e.rem.some(r=>r.d==d)?" on":"")+'" data-a="rem:'+d+'">'+l+"</button>";
+open('<h2>'+(ED.isNew?"New event":"Edit event")+"</h2>"+
+'<label>Title</label><input id="f-title" value="'+esc(e.title)+'" maxlength="80" placeholder="e.g. Dinner at our place">'+
+'<label>Emoji</label><div class="row"><input id="f-emoji" value="'+esc(e.emoji)+'" maxlength="4" style="flex:0 0 70px;text-align:center"><div class="chips">'+EMO.map(x=>'<button type="button" class="chip" data-a="emo:'+x+'">'+x+"</button>").join("")+"</div></div>"+
+'<label>Colour</label><div class="sw">'+COLORS.map(c=>'<button type="button" class="'+(c==e.color?"on":"")+'" style="background:'+c+'" data-a="col:'+c+'" aria-label="colour"></button>').join("")+"</div>"+
+'<label>Date</label><input id="f-date" type="date" value="'+e.date+'">'+
+'<div class="tg"><span>All day</span><input id="f-all" type="checkbox" '+(e.allDay?"checked":"")+" data-a=\"allday\"></div>"+
+'<div id="timebox" style="display:'+(e.allDay?"none":"block")+'"><label>Time</label><input id="f-time" type="time" value="'+(e.time||"09:00")+'"></div>'+
+'<label>Description</label><textarea id="f-desc" placeholder="What is this about?">'+esc(e.desc)+"</textarea>"+
+'<label>Private notes (only on this phone, never shared)</label><textarea id="f-notes">'+esc(e.notes)+"</textarea>"+
+'<label>Photo</label><div class="row"><input id="f-img" type="file" accept="image/*"><button type="button" class="chip" data-a="rmimg" '+(e.img?"":"hidden")+'>Remove</button></div>'+(e.img?'<img data-img="'+e.img+'" style="max-width:100%;border-radius:12px;margin-top:8px" alt="">':"")+
+'<label>Repeat</label><div class="row"><select id="f-rep">'+[["none","Does not repeat"],["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"],["yearly","Every year"]].map(x=>'<option value="'+x[0]+'"'+(e.rep.t==x[0]?" selected":"")+">"+x[1]+"</option>").join("")+'</select><input id="f-n" type="number" min="1" max="99" value="'+(e.rep.n||1)+'" aria-label="every"></div><label>Repeat until (optional)</label><input id="f-until" type="date" value="'+(e.rep.until||"")+'">'+
+'<label>Reminders (days before)</label><div class="chips">'+chip(7,"7 days")+chip(3,"3 days")+chip(1,"1 day")+chip(0,"On the day")+e.rem.filter(r=>!PRE.includes(r.d)).map((r,i)=>'<button type="button" class="chip on" data-a="remdel:'+r.d+'">'+r.d+" days ✕</button>").join("")+"</div>"+
+'<div class="row" style="margin-top:8px"><input id="f-rt" type="time" value="'+rt+'" aria-label="reminder time"><input id="f-cd" type="number" min="0" max="365" placeholder="custom days" aria-label="custom days"><button type="button" class="chip" data-a="remadd">Add</button></div>'+
+'<div class="tg"><span>Share with Suhani (after sync is set up)</span><input id="f-shared" type="checkbox" '+(e.shared?"checked":"")+"></div>"+
+'<div class="btns">'+(ED.isNew?"":'<button class="dng" data-a="delete">Delete</button>')+'<button data-a="close">Cancel</button><button class="pri" data-a="saveev">Save</button></div>')}
+const readForm=()=>{const e=ED.e,g=i=>document.getElementById(i);e.title=g("f-title").value.trim();e.emoji=g("f-emoji").value.trim()||"✨";e.date=g("f-date").value;e.allDay=g("f-all").checked;e.time=e.allDay?"":g("f-time").value;e.desc=g("f-desc").value.trim();e.notes=g("f-notes").value.trim();
+e.rep={t:g("f-rep").value,n:Math.max(1,+g("f-n").value||1),until:g("f-until").value||""};e.shared=g("f-shared").checked;const rt=g("f-rt").value||"09:00";e.rem.forEach(r=>r.t=rt)};
+async function saveEvent(){readForm();const e=ED.e;
+if(!e.title)return toast("Please add a title");if(!L.valid(e.date))return toast("Please choose a valid date");if(!e.allDay&&!/^\d{2}:\d{2}$/.test(e.time))return toast("Please choose a time");
+if(e.rep.until&&!L.valid(e.rep.until))return toast("The repeat end date is not valid");if(e.rep.until&&e.rep.until<e.date)return toast("Repeat end date is before the start");
+const dup=S.events.find(x=>x.id!=e.id&&L.dupKey(x)==L.dupKey(e));if(dup)return toast("This event already exists");
+if(!e.id)e.id=uid();e.updated=Date.now();if(!e.created)e.created=Date.now();
+if(ED.blob){const id=e.img||"img-"+uid();await IMG.put(id,ED.blob);e.img=id;delete urls[id]}
+const i=S.events.findIndex(x=>x.id==e.id);if(i<0)S.events.push(e);else S.events[i]=e;
+if(save()){S.cur=S.sel=e.date;close();render();toast("Saved ❤️")}}
+function sysSheet(id){const[Y]=[+id.split(":")[2].slice(0,4)],it=L.occasions(Y,S.set).find(x=>x.id==id);if(!it)return;
+open('<h2>'+esc(it.emoji)+" "+esc(it.title)+"</h2><p><span class=\"badge "+(it.kind=="hol"?"hol":"")+'">'+L.KIND[it.kind]+"</span>"+esc(L.CAT[it.cat].n)+"</p><p>"+esc(fmtLong(it.date))+" · "+rel(it.date)+"</p>"+(it.note?'<p class="note">'+esc(it.note)+"</p>":"")+'<div class="btns"><button data-a="close">Close</button><button class="pri" data-a="addon:'+it.date+'">Add my own plan</button></div>')}
+function perSheet(key,date){const R=S.set.role=="her",nm={her:R?"My Birthday":"Her Birthday",him:R?"His Birthday":"My Birthday",anniv:"Our Anniversary"}[key],em={her:"🎂",him:"🎉",anniv:"💞"}[key],M=S.bmeta[key],t=todayS();
+const md=key=="her"?[3,13]:key=="him"?[5,3]:[2,5],nx=L.next(t,md[0],md[1]),d=date>=t||date==nx.date?nx.date:date;
+open('<div class="bd-hero '+(key=="anniv"?"an":key)+'"><div style="font-size:2.4rem">'+em+"</div><h2>"+nm+'</h2><b>'+(nx.days==0?"Today! 🎉":nx.days)+"</b><div>"+(nx.days==0?"Happy "+(key=="anniv"?"anniversary":"birthday")+" ❤️":"days to go · "+esc(fmtLong(nx.date)))+"</div></div>"+
+'<label>A message for this day</label><textarea id="pm" placeholder="Write something sweet to read on this day…">'+esc(M.message)+"</textarea>"+
+'<label>Memories</label><div id="mems">'+(M.memories.length?M.memories.map((m,i)=>'<div class="mem glass"><small>'+esc(m.date||"")+"</small><div>"+esc(m.text)+"</div>"+(m.img?'<img data-img="'+m.img+'" alt="">':"")+'<button data-a="memdel:'+key+":"+i+'">✕</button></div>').join(""):'<div class="empty">No memories yet.</div>')+"</div>"+
+'<textarea id="mt" placeholder="Add a memory…"></textarea><input id="mi" type="file" accept="image/*" style="margin-top:6px">'+
+'<div class="btns"><button data-a="close">Close</button><button data-a="memadd:'+key+'">Add memory</button><button class="pri" data-a="msgsave:'+key+'">Save message</button></div>');
+if(nx.days==0)confetti()}
+function confetti(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;let c=document.getElementById("conf");if(!c){c=document.createElement("canvas");c.id="conf";document.body.appendChild(c)}c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d"),P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:3+Math.random()*4,c:["#ffd27a","#ff8fb1","#7fb2ff","#fff"][(Math.random()*4)|0],s:Math.random()*6,w:Math.random()*2}));let n=0;
+(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.s+=.05)*1.2;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++n<220)requestAnimationFrame(f);else c.remove()})()}
+/* ---------- settings, backup, ics ---------- */
+function reminderPreview(){const t=todayS(),to=L.addDays(t,45),all=[];
+S.events.forEach(ev=>all.push(...L.reminders(ev,t,to)));
+const pe=[["her",L.BDAY_HER,"Her Birthday"],["him",L.BDAY_HIM,"My Birthday"],["anniv",L.ANNIV,"Our Anniversary"]];
+for(const p of pe){const y=+t.slice(0,4);for(const Y of[y,y+1]){const d=L.dstr(Y,p[1].m,p[1].d);L.SYS_REMIND.forEach(k=>{const day=L.addDays(d,-k);if(day>=t&&day<=to)all.push({at:day+"T09:00",title:(S.set.role=="her"?{her:"My Birthday",him:"His Birthday"}[p[0]]:{her:"Her Birthday",him:"My Birthday"}[p[0]])||p[2],days:k})})}}
+return all.sort((a,b)=>a.at<b.at?-1:1).slice(0,6)}
+function settings(){const s=S.set,cats=Object.keys(L.CAT).map(k=>'<div class="tg"><span>'+esc(L.CAT[k].n)+'</span><input type="checkbox" data-set="cat:'+k+'" '+(s.cats[k]!==false?"checked":"")+"></div>").join("");
+const tw=L.MOVABLE.map(m=>'<div class="tg"><span>'+esc(m[1])+'</span><select data-set="shift:'+m[0]+'" style="width:auto">'+[-1,0,1].map(v=>'<option value="'+v+'"'+((s.shifts[m[0]]||0)==v?" selected":"")+">"+(v>0?"+"+v+" day":v<0?v+" day":"as calculated")+"</option>").join("")+"</select></div>").join("");
+const rp=reminderPreview().map(r=>"<div class=\"note\">"+esc(r.at.slice(0,10))+" · "+fmtTime(r.at.slice(11))+" — "+esc(r.title)+(r.days?" (in "+r.days+" days)":" (today)")+"</div>").join("");
+open('<h2>Settings</h2><label>Show on the calendar</label>'+cats+'<div class="tg"><span>Informal "celebration" days</span><input type="checkbox" data-set="informal" '+(s.informal!==false?"checked":"")+'></div><p class="note">Birthdays and your anniversary are always shown.</p>'+
+'<label>Week starts on</label><select data-set="wk"><option value="0"'+(s.wk==0?" selected":"")+'>Sunday</option><option value="1"'+(s.wk==1?" selected":"")+">Monday</option></select>"+
+'<label>Theme</label><select data-set="theme">'+[["auto","Automatic"],["dark","Dark"],["light","Light"]].map(x=>'<option value="'+x[0]+'"'+(s.theme==x[0]?" selected":"")+">"+x[1]+"</option>").join("")+"</select>"+
+'<label>Who is holding this phone?</label><select data-set="role"><option value="him"'+(s.role!="her"?" selected":"")+'>Me (the one who made this)</option><option value="her"'+(s.role=="her"?" selected":"")+">Suhani ❤️</option></select>"+
+'<label>Eid moon-sighting offset</label><select data-set="eid"><option value="0"'+(s.eidOff==0?" selected":"")+'>Same as Saudi Arabia</option><option value="1"'+(s.eidOff==1?" selected":"")+'>1 day later (usual in India)</option></select>'+
+'<label>Nudge a festival by a day (if your family celebrates on a different day)</label>'+tw+
+'<label>Backup &amp; restore</label><div class="btns" style="margin-top:4px"><button data-a="exportjson">Save backup</button><button data-a="restore:merge">Restore (merge)</button><button data-a="restore:replace">Restore (replace)</button></div>'+
+'<div class="btns" style="margin-top:8px"><button data-a="exportics">Export .ics</button><button data-a="importics">Import .ics</button></div><input id="imp" type="file" hidden accept=".json,.ics,application/json,text/calendar">'+
+'<label>Reminders</label><p class="note">Your reminder choices are saved with each event. Phone notifications that work when the app is closed need a small server and arrive in the next stage; nothing is promised until then.</p><div class="note"><b>Next reminders (preview)</b></div>'+rp+
+'<p class="note">Times follow this phone\'s time zone: '+esc(Intl.DateTimeFormat().resolvedOptions().timeZone||"local")+".</p><div class=\"btns\"><button class=\"pri\" data-a=\"close\">Done</button></div>")}
+const dl=(name,type,text)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+async function exportJSON(){const imgs={},ids=new Set(S.events.map(e=>e.img).filter(Boolean));["her","him","anniv"].forEach(k=>S.bmeta[k].memories.forEach(m=>m.img&&ids.add(m.img)));
+for(const id of ids){const b=await IMG.get(id);if(b&&b!==true)imgs[id]=await toDataURL(b)}
+dl("our-calendar-backup-"+todayS()+".json","application/json",JSON.stringify({app:"our-calendar",v:1,exported:new Date().toISOString(),events:S.events,settings:S.set,bmeta:S.bmeta,images:imgs},null,1));toast("Backup saved to your Downloads")}
+async function importData(file){const txt=await file.text();
+if(/\.ics$/i.test(file.name)||/^BEGIN:VCALENDAR/m.test(txt.slice(0,200))){const list=L.fromICS(txt);let add=0,skip=0;for(const x of list){const e=Object.assign({id:uid(),title:"",emoji:"",color:"#ff6b9a",date:"",time:"",allDay:true,desc:"",notes:"",img:"",rep:{t:"none",n:1,until:""},rem:[],shared:true,done:{},created:Date.now()},x);delete e.uid;
+if(S.events.some(y=>L.dupKey(y)==L.dupKey(e)))skip++;else{S.events.push(e);add++}}
+save();render();toast("Imported "+add+(skip?", skipped "+skip+" duplicates":""));return}
+let d;try{d=JSON.parse(txt)}catch(e){return toast("That file is not a valid backup")}
+if(!d||d.app!="our-calendar"||!Array.isArray(d.events))return toast("That is not an Our Calendar backup");
+const good=d.events.filter(e=>e&&e.title&&L.valid(e.date));
+if(restore=="replace"){if(!confirm("Replace ALL events on this phone with the backup?"))return;S.events=[];}
+let add=0,skip=0;for(const e of good){e.id=e.id||uid();if(S.events.some(y=>y.id==e.id||L.dupKey(y)==L.dupKey(e)))skip++;else{S.events.push(e);add++}}
+if(d.settings&&restore=="replace")Object.assign(S.set,DEF,d.settings);
+if(d.bmeta)for(const k of["her","him","anniv"]){const m=d.bmeta[k];if(m){if(restore=="replace"||!S.bmeta[k].message)S.bmeta[k].message=m.message||S.bmeta[k].message;const seen=new Set(S.bmeta[k].memories.map(x=>x.text+"|"+x.date));(m.memories||[]).forEach(x=>{if(!seen.has(x.text+"|"+x.date))S.bmeta[k].memories.push(x)})}}
+for(const id in d.images||{}){try{const b=await(await fetch(d.images[id])).blob();await IMG.put(id,b)}catch(e){}}
+save();render();toast("Restored "+add+" events"+(skip?" ("+skip+" already there)":""))}
+function exportICS(){const R=S.set.role=="her",pe=[["her",R?"My Birthday ❤️":"Her Birthday ❤️","2020-03-13"],["him",R?"His Birthday 🎉":"My Birthday 🎉","2020-05-03"],["anniv","Our Anniversary 💞","2026-02-05"]].map(p=>({id:"fixed-"+p[0],title:p[1],emoji:"",date:p[2],allDay:true,time:"",rep:{t:"yearly",n:1,until:""},rem:L.SYS_REMIND.map(d=>({d:d,t:"09:00"}))}));
+dl("our-calendar.ics","text/calendar",L.toICS(S.events,pe));toast("Calendar exported")}
+/* ---------- actions ---------- */
+function act(a,el){const p=a.split(":");switch(p[0]){
+case"role":S.set.role=p[1];LOCK=false;save();close();render();toast(p[1]=="her"?"Welcome, Suhani ❤️":"Welcome ❤️");break;case"prev":nav(-1);break;case"next":nav(1);break;case"today":S.cur=S.sel=todayS();render();break;case"settings":settings();break;case"close":close();break;
+case"add":openEditor(null,S.view=="day"?S.cur:S.sel);break;case"addon":close();openEditor(null,p[1]);break;
+case"day":{S.sel=S.cur=p[1];render();break}
+case"ev":openEditor(p[1],p[2]);break;case"sys":sysSheet(p.slice(1).join(":"));break;case"per":perSheet(p[1],p[2]);break;
+case"done":{const e=S.events.find(x=>x.id==p[1]);if(e){e.done=e.done||{};if(e.done[p[2]])delete e.done[p[2]];else e.done[p[2]]=true;save();render()}break}
+case"saveev":saveEvent();break;
+case"delete":{if(ED&&ED.e.id&&confirm(ED.e.rep.t!="none"?"Delete this event and all its repeats?":"Delete this event?")){S.events=S.events.filter(x=>x.id!=ED.e.id);if(ED.e.img)IMG.del(ED.e.img);save();close();render();toast("Deleted")}break}
+case"emo":document.getElementById("f-emoji").value=p[1];break;
+case"col":{readForm();ED.e.color=p[1];drawEditor();break}
+case"allday":{document.getElementById("timebox").style.display=document.getElementById("f-all").checked?"none":"block";break}
+case"rem":{readForm();const d=+p[1],i=ED.e.rem.findIndex(r=>r.d==d);if(i>=0)ED.e.rem.splice(i,1);else ED.e.rem.push({d:d,t:ED.e.rem[0]?ED.e.rem[0].t:"09:00"});drawEditor();break}
+case"remdel":{readForm();ED.e.rem=ED.e.rem.filter(r=>r.d!=+p[1]);drawEditor();break}
+case"remadd":{readForm();const d=parseInt(document.getElementById("f-cd").value,10);if(isNaN(d)||d<0)return toast("Enter the number of days before");if(!ED.e.rem.some(r=>r.d==d))ED.e.rem.push({d:d,t:document.getElementById("f-rt").value||"09:00"});drawEditor();break}
+case"rmimg":{readForm();ED.e.img="";ED.blob=null;drawEditor();break}
+case"msgsave":{S.bmeta[p[1]].message=document.getElementById("pm").value.trim();save();toast("Message saved ❤️");break}
+case"memadd":{const t=document.getElementById("mt").value.trim(),f=document.getElementById("mi").files[0];if(!t&&!f)return toast("Write a memory or choose a photo");
+(async()=>{const m={text:t,date:todayS()};if(f){try{const b=await shrink(f);m.img="mem-"+uid();await IMG.put(m.img,b)}catch(e){toast("Could not read that photo")}}S.bmeta[p[1]].memories.push(m);save();const key=p[1];perSheet(key,todayS())})();break}
+case"memdel":{S.bmeta[p[1]].memories.splice(+p[2],1);save();perSheet(p[1],todayS());break}
+case"exportjson":exportJSON();break;case"exportics":exportICS();break;case"importics":restore="merge";document.getElementById("imp").click();break;
+case"restore":restore=p[1];document.getElementById("imp").click();break}}
+document.addEventListener("click",e=>{if(e.target==sheet){if(!LOCK)close();return}const t=e.target.closest("[data-a]");if(t)act(t.dataset.a,t)});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(!LOCK)close()}else if((e.key=="Enter"||e.key==" ")&&e.target.matches&&e.target.matches('.ev[role=button]')){e.preventDefault();act(e.target.dataset.a,e.target)}else if(!sheet.hidden||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||""))return;else if(e.key=="ArrowLeft")nav(-1);else if(e.key=="ArrowRight")nav(1)});
+document.addEventListener("change",e=>{const t=e.target;if(t.id=="imp"&&t.files[0]){importData(t.files[0]);t.value="";return}
+if(t.id=="f-img"&&t.files[0]&&ED){shrink(t.files[0]).then(b=>{ED.blob=b;toast("Photo ready — tap Save")}).catch(()=>toast("Could not read that photo"));return}
+const k=t.dataset&&t.dataset.set;if(!k)return;const s=S.set,v=t.type=="checkbox"?t.checked:t.value;
+if(k.startsWith("cat:"))s.cats[k.slice(4)]=v;else if(k=="informal")s.informal=v;else if(k=="wk")s.wk=+v;else if(k=="theme")s.theme=v;else if(k=="role")s.role=v;else if(k=="eid")s.eidOff=+v;else if(k.startsWith("shift:")){const id=k.slice(6);if(+v)s.shifts[id]=+v;else delete s.shifts[id]}
+save();render()});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.view=b.dataset.v;if(S.view=="day")S.cur=S.sel;render()});
+let sx=0,sy=0;const vw=document.getElementById("view");vw.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+vw.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)&&S.view!="upcoming")nav(dx<0?1:-1)},{passive:true});
+/* sky */
+const sky=document.getElementById("sky"),sc=sky.getContext("2d"),NM=["Suhani","सुहानी","সুহানি","સુહાની","சுஹானி","సుహాని","سہانی","سوهاني","סוהאני","สุหานี","수하니","スハニ","苏哈妮","Сухани","Σουχάνι","Սուհանի","სუჰანი"],ST=NM.concat(NM).map((t,i)=>({t:t,x:Math.random(),y:Math.random(),s:7+Math.random()*7,p:Math.random()*6.3,v:.6+Math.random()}));
+const rs=()=>{sky.width=innerWidth;sky.height=innerHeight};rs();addEventListener("resize",rs);let still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,lt=0;
+function loop(t){if(!still)requestAnimationFrame(loop);if(t-lt<50&&!still)return;lt=t;sc.clearRect(0,0,sky.width,sky.height);sc.textBaseline="middle";for(const s of ST){sc.globalAlpha=still?.35:.15+.6*Math.pow(Math.abs(Math.sin(t/1200*s.v+s.p)),3);sc.fillStyle="#ffd6e8";sc.font=s.s+"px sans-serif";sc.fillText(s.t,s.x*sky.width,s.y*sky.height)}}
+requestAnimationFrame(loop);
+window.CAL={S:S,L:L,render:render,items:items,openEditor:openEditor,saveEvent:saveEvent,importData:importData,act:act,close:close,todayS:todayS,exportICS:exportICS,reminderPreview:reminderPreview};
+render();
+if(!stored){LOCK=true;open('<h2>Welcome ❤️</h2><p>Which of you is holding this phone? It only changes how the birthdays are worded.</p><div class="btns" style="flex-direction:column"><button class="pri" data-a="role:him">Me (the one who made this)</button><button data-a="role:her">Suhani ❤️</button></div>')}
+})();
+/*UI_END*/
+
+</script></body></html>
